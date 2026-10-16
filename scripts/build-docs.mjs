@@ -1,18 +1,37 @@
 /**
- * Build script: generates docs/index.html from API metadata.
+ * Build script: generates the docs site (guide, API reference, agent skill).
  * Run via: node scripts/build-docs.mjs
  */
 
-import { writeFileSync, mkdirSync } from "fs";
+import { mkdirSync, readFileSync, writeFileSync } from "fs";
 import { createHighlighter } from "shiki";
 
+const PACKAGE_VERSION = JSON.parse(readFileSync("package.json", "utf8")).version;
+
+// Syntax colors drawn from the Remy atomic kit ramps (remy-ts packages/theme).
+const remyLight = {
+  name: "remy-light",
+  type: "light",
+  colors: { "editor.background": "#ffffff", "editor.foreground": "#1e1b1c" },
+  tokenColors: [
+    { scope: ["comment", "punctuation.definition.comment"], settings: { foreground: "#8c8884", fontStyle: "italic" } },
+    { scope: ["keyword", "storage", "storage.type", "storage.modifier", "keyword.operator.new", "keyword.operator.expression"], settings: { foreground: "#87288a" } },
+    { scope: ["string", "string.template", "punctuation.definition.string"], settings: { foreground: "#547000" } },
+    { scope: ["constant.numeric", "constant.language", "constant.character.escape"], settings: { foreground: "#196784" } },
+    { scope: ["entity.name.function", "support.function", "meta.function-call entity.name.function"], settings: { foreground: "#8f6600" } },
+    { scope: ["entity.name.type", "support.type", "support.class", "entity.other.inherited-class", "meta.type.parameters entity.name.type"], settings: { foreground: "#007d75" } },
+    { scope: ["variable.parameter", "string.unquoted.argument"], settings: { foreground: "#1e1b1c" } },
+    { scope: ["keyword.operator", "punctuation", "meta.brace"], settings: { foreground: "#74706d" } },
+  ],
+};
+
 const highlighter = await createHighlighter({
-  themes: ["github-light"],
-  langs: ["typescript", "bash"],
+  themes: [remyLight],
+  langs: ["typescript", "tsx", "bash"],
 });
 
 function highlight(code, lang = "typescript") {
-  return highlighter.codeToHtml(code, { lang, theme: "github-light" });
+  return highlighter.codeToHtml(code, { lang, theme: "remy-light" });
 }
 
 // Wraps occurrences of known type names in shiki-rendered HTML with anchor links
@@ -999,16 +1018,21 @@ function escapeHtml(s) {
     .replace(/"/g, "&quot;");
 }
 
-function colorToHex(c) {
-  const map = {
-    orange: "#f37d39",
-    blue: "#4c93af",
-    green: "#fcb827",
-    red: "#e5484d",
-    muted: "#d8dde3",
-  };
-  return map[c] || c;
-}
+// Remy atomic kit palette (remy-ts packages/theme/src/tokens/colors.ts).
+const INK = "#1E1B1C";
+const INK_TINT_1 = "#464443";
+const INK_TINT_2 = "#74706D";
+const SUNKEN = "#E4E1D9";
+const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
+const TEXT = "'Polymath Text', 'Polymath Text Fallback', sans-serif";
+
+const MARBLE_COLORS = {
+  orange: { fill: "#FFBA09", stroke: "#C38D00" },
+  blue: { fill: "#96D0E4", stroke: "#398CAF" },
+  green: { fill: "#BEDA6E", stroke: "#75990D" },
+  red: { fill: "#EA8A78", stroke: "#B1372F" },
+  muted: { fill: SUNKEN, stroke: "#C9C5BC" },
+};
 
 function renderMarbleSVG(marble) {
   if (!marble) return "";
@@ -1020,35 +1044,33 @@ function renderMarbleSVG(marble) {
   const PAD_R = 24;   // right padding
 
   function railLabel(text, y) {
-    return `<text x="${GUTTER - 10}" y="${y + 1}" text-anchor="end" dominant-baseline="central" font-size="11" font-family="Menlo, Consolas, Monaco, Adwaita Mono, Liberation Mono, Lucida Console, monospace" fill="#a99fa2" font-weight="500">${escapeHtml(text)}</text>`;
+    return `<text x="${GUTTER - 12}" y="${y + 1}" text-anchor="end" dominant-baseline="central" font-size="12" font-family="${TEXT}" fill="${INK_TINT_2}" font-weight="500">${escapeHtml(text)}</text>`;
   }
 
   function arrowLine(y, earlyClose, earlyCloseX) {
     const lineStart = GUTTER;
     const endX = earlyClose ? Math.min((earlyCloseX / 100) * (W - GUTTER - PAD_R) + GUTTER + 30, W - PAD_R) : W - PAD_R;
-    const arrowEnd = earlyClose ? "" : `<polygon points="${endX},${y - 5} ${endX + 8},${y} ${endX},${y + 5}" fill="#6b5d62"/>`;
+    const arrowEnd = earlyClose ? "" : `<polygon points="${endX},${y - 5} ${endX + 8},${y} ${endX},${y + 5}" fill="${INK_TINT_2}"/>`;
     const completeBar = earlyClose
-      ? `<line x1="${endX}" y1="${y - 10}" x2="${endX}" y2="${y + 10}" stroke="#6b5d62" stroke-width="2"/>
-         <line x1="${endX + 6}" y1="${y - 8}" x2="${endX + 6}" y2="${y + 8}" stroke="#6b5d62" stroke-width="1.5"/>`
-      : `<line x1="${endX + 10}" y1="${y - 10}" x2="${endX + 10}" y2="${y + 10}" stroke="#6b5d62" stroke-width="2"/>`;
-    return `<line x1="${lineStart}" y1="${y}" x2="${endX}" y2="${y}" stroke="#6b5d62" stroke-width="2"/>${arrowEnd}${completeBar}`;
+      ? `<line x1="${endX}" y1="${y - 10}" x2="${endX}" y2="${y + 10}" stroke="${INK_TINT_2}" stroke-width="2" stroke-linecap="round"/>
+         <line x1="${endX + 6}" y1="${y - 8}" x2="${endX + 6}" y2="${y + 8}" stroke="${INK_TINT_2}" stroke-width="1.5" stroke-linecap="round"/>`
+      : `<line x1="${endX + 10}" y1="${y - 10}" x2="${endX + 10}" y2="${y + 10}" stroke="${INK_TINT_2}" stroke-width="2" stroke-linecap="round"/>`;
+    return `<line x1="${lineStart}" y1="${y}" x2="${endX}" y2="${y}" stroke="${INK_TINT_2}" stroke-width="1.5"/>${arrowEnd}${completeBar}`;
   }
 
   function marble_circle(item, y) {
     const cx = (item.x / 100) * (W - GUTTER - PAD_R) + GUTTER;
-    const color = colorToHex(item.color);
-    // Ink text on light brand fills (yellow/gray) for readability; white otherwise.
-    const textColor = item.color === "green" || item.color === "muted" ? "#302127" : "#fff";
-    const fontSize = item.value.length > 4 ? 9 : item.value.length > 3 ? 10 : 11;
+    const { fill, stroke } = MARBLE_COLORS[item.color] ?? { fill: item.color, stroke: item.color };
+    const fontSize = item.value.length > 4 ? 9 : item.value.length > 3 ? 10 : 12;
     return `<g class="marble-item">
-      <circle cx="${cx}" cy="${y}" r="${R}" fill="${color}" stroke="${color}" stroke-width="2"/>
-      <text x="${cx}" y="${y + 1}" text-anchor="middle" dominant-baseline="central" fill="${textColor}" font-size="${fontSize}" font-weight="700" font-family="Onest, -apple-system, sans-serif">${escapeHtml(item.value)}</text>
+      <circle cx="${cx}" cy="${y}" r="${R}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>
+      <text x="${cx}" y="${y + 1}" text-anchor="middle" dominant-baseline="central" fill="${INK}" font-size="${fontSize}" font-weight="600" font-family="${TEXT}">${escapeHtml(item.value)}</text>
     </g>`;
   }
 
   function labelBox(text, y, h) {
-    return `<rect x="${GUTTER}" y="${y}" width="${W - GUTTER - PAD_R}" height="${h}" rx="8" fill="#fff" stroke="#e3d9cc" stroke-width="1.5"/>
-      <text x="${(W + GUTTER - PAD_R) / 2}" y="${y + h / 2 + 1}" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="Menlo, Consolas, Monaco, Adwaita Mono, Liberation Mono, Lucida Console, monospace" fill="#4a3f44">${escapeHtml(text)}</text>`;
+    return `<rect x="${GUTTER}" y="${y}" width="${W - GUTTER - PAD_R}" height="${h}" rx="10" fill="#fff" stroke="${SUNKEN}" stroke-width="1.5"/>
+      <text x="${(W + GUTTER - PAD_R) / 2}" y="${y + h / 2 + 1}" text-anchor="middle" dominant-baseline="central" font-size="12.5" font-family="${MONO}" fill="${INK}">${escapeHtml(text)}</text>`;
   }
 
   if (marble.type === "source") {
@@ -1057,7 +1079,7 @@ function renderMarbleSVG(marble) {
     let svg = `<svg viewBox="0 0 ${W} ${totalH}" class="marble-svg">`;
     svg += railLabel("output", y);
     svg += arrowLine(y, false);
-    marble.output.forEach((item, i) => {
+    marble.output.forEach((item) => {
       svg += marble_circle(item, y);
     });
     svg += `</svg>`;
@@ -1078,13 +1100,13 @@ function renderMarbleSVG(marble) {
     let svg = `<svg viewBox="0 0 ${W} ${totalH}" class="marble-svg">`;
     svg += railLabel("input", y1);
     svg += arrowLine(y1, false);
-    marble.input.forEach((item, i) => {
+    marble.input.forEach((item) => {
       svg += marble_circle(item, y1);
     });
     svg += labelBox(marble.label, yBox, boxH);
     svg += railLabel("output", y2);
     svg += arrowLine(y2, marble.earlyClose, earlyCloseX);
-    marble.output.forEach((item, i) => {
+    marble.output.forEach((item) => {
       svg += marble_circle(item, y2);
     });
     svg += `</svg>`;
@@ -1107,7 +1129,7 @@ function renderMarbleSVG(marble) {
     const yOut = nInputs * H_LINE + 20 + H_LINE / 2 - 10;
     svg += railLabel("output", yOut);
     svg += arrowLine(yOut, false);
-    marble.output.forEach((item, i) => {
+    marble.output.forEach((item) => {
       svg += marble_circle(item, yOut);
     });
     svg += `</svg>`;
@@ -1120,32 +1142,30 @@ function renderMarbleSVG(marble) {
     let svg = `<svg viewBox="0 0 ${W} ${totalH}" class="marble-svg">`;
     svg += railLabel("stream", y);
     svg += arrowLine(y, false);
-    marble.input.forEach((item, i) => {
+    marble.input.forEach((item) => {
       svg += marble_circle(item, y);
     });
-    // Result label
-    svg += `<text x="${GUTTER - 10}" y="${H_LINE + 22}" text-anchor="end" font-size="11" font-family="Menlo, Consolas, Monaco, Adwaita Mono, Liberation Mono, Lucida Console, monospace" fill="#a99fa2" font-weight="500">result</text>`;
-    svg += `<text x="${GUTTER + 8}" y="${H_LINE + 22}" font-size="14" font-family="Menlo, Consolas, Monaco, Adwaita Mono, Liberation Mono, Lucida Console, monospace" fill="#302127" font-weight="600">${escapeHtml(marble.result)}</text>`;
+    svg += `<text x="${GUTTER - 12}" y="${H_LINE + 22}" text-anchor="end" font-size="12" font-family="${TEXT}" fill="${INK_TINT_2}" font-weight="500">result</text>`;
+    svg += `<text x="${GUTTER + 8}" y="${H_LINE + 22}" font-size="14" font-family="${MONO}" fill="${INK}" font-weight="600">${escapeHtml(marble.result)}</text>`;
     svg += `</svg>`;
     return svg;
   }
 
   if (marble.type === "parser") {
-    const evtH = marble.events.length * 20 + 16;
+    const evtH = marble.events.length * 20 + 28;
     const totalH = H_LINE + 8 + evtH + 8;
     const y = H_LINE / 2;
     let svg = `<svg viewBox="0 0 ${W} ${totalH}" class="marble-svg">`;
     svg += railLabel("chunks", y);
     svg += arrowLine(y, false);
-    marble.input.forEach((item, i) => {
+    marble.input.forEach((item) => {
       svg += marble_circle(item, y);
     });
-    // Events box
-    svg += `<text x="${GUTTER - 10}" y="${H_LINE + 10 + evtH / 2}" text-anchor="end" font-size="11" font-family="Menlo, Consolas, Monaco, Adwaita Mono, Liberation Mono, Lucida Console, monospace" fill="#a99fa2" font-weight="500">events</text>`;
-    svg += `<rect x="${GUTTER}" y="${H_LINE + 2}" width="${W - GUTTER - PAD_R}" height="${evtH}" rx="8" fill="#fdf7ec" stroke="#e9e0d3" stroke-width="1.5"/>`;
-    svg += `<text x="${GUTTER + 12}" y="${H_LINE + 20}" font-size="11" font-family="Menlo, Consolas, Monaco, Adwaita Mono, Liberation Mono, Lucida Console, monospace" fill="#978f92" font-weight="600">${escapeHtml(marble.label)}</text>`;
+    svg += `<text x="${GUTTER - 12}" y="${H_LINE + 10 + evtH / 2}" text-anchor="end" font-size="12" font-family="${TEXT}" fill="${INK_TINT_2}" font-weight="500">events</text>`;
+    svg += `<rect x="${GUTTER}" y="${H_LINE + 2}" width="${W - GUTTER - PAD_R}" height="${evtH}" rx="10" fill="#fff" stroke="${SUNKEN}" stroke-width="1.5"/>`;
+    svg += `<text x="${GUTTER + 12}" y="${H_LINE + 20}" font-size="11" font-family="${MONO}" fill="${INK_TINT_2}" font-weight="600">${escapeHtml(marble.label)}</text>`;
     marble.events.forEach((evt, i) => {
-      svg += `<text x="${GUTTER + 12}" y="${H_LINE + 38 + i * 20}" font-size="12" font-family="Menlo, Consolas, Monaco, Adwaita Mono, Liberation Mono, Lucida Console, monospace" fill="#4a3f44">→ ${escapeHtml(evt)}</text>`;
+      svg += `<text x="${GUTTER + 12}" y="${H_LINE + 38 + i * 20}" font-size="12" font-family="${MONO}" fill="${INK_TINT_1}">→ ${escapeHtml(evt)}</text>`;
     });
     svg += `</svg>`;
     return svg;
@@ -1166,12 +1186,15 @@ function renderProse(s) {
 }
 
 function renderApi(api) {
+  const marble = api.marble
+    ? `<div class="marble-diagram">${renderMarbleSVG(api.marble)}</div>`
+    : "";
   return `
     <div class="api-item" id="${api.name}">
       <h3 class="api-name"><a href="#${api.name}">${escapeHtml(api.name)}</a></h3>
       <p class="api-description">${renderProse(api.description)}</p>
       <div class="api-signature">${linkifyTypes(highlight(api.signature), linkableTypes)}</div>
-      ${api.marble ? `<div class="api-visual"><div class="marble-diagram">${renderMarbleSVG(api.marble)}</div><div class="code-preview">${highlight(api.example)}</div></div>` : `<div class="api-visual"><div class="code-preview">${highlight(api.example)}</div></div>`}
+      <div class="api-visual">${marble}<div class="code-preview">${highlight(api.example)}</div></div>
     </div>`;
 }
 
@@ -1194,383 +1217,452 @@ function renderTypes() {
     others.delete(t.name);
     html += `
         <div class="api-item" id="type-${t.name}">
-          <div class="api-header">
-            <span class="api-name"><a href="#type-${t.name}">${escapeHtml(t.name)}</a></span>
-          </div>
+          <h3 class="api-name"><a href="#type-${t.name}">${escapeHtml(t.name)}</a></h3>
           <div class="code-preview">${linkifyTypes(highlight(t.definition), others)}</div>
         </div>`;
   }
   return html;
 }
 
-function renderNav(cats) {
-  let html = `<nav class="sidebar">
-    <div class="sidebar-header">
-      <a class="brand" href="https://www.npmjs.com/package/@withremyinc/stream" target="_blank" rel="noopener">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 245 244" width="19" height="19" fill="none" stroke="#302127" stroke-width="36" stroke-linecap="round">
-            <path d="M18 142.515C37.1392 126.32 55.0015 108.629 70.3638 88.7807C83.1654 72.2409 97.4587 40.3036 92.552 19.1415C91.5234 14.7056 82.9118 24.3798 80.5 28.0003C67.6628 47.2709 53.0406 87.9162 86.5 93C110.35 96.6237 178.12 25.736 159.699 59.5492C151.436 74.7143 143.083 89.7157 136.697 105.805C130.415 121.634 120.704 149.206 117.405 170.017C114 191.5 120.5 221.5 151.171 225.5C181.663 229.477 211.133 196.674 226.388 173.791"/>
-          </svg>
-        </span>
-        <span class="brand-text">
-          <span class="brand-name">stream</span>
-          <span class="brand-scope">@withremyinc</span>
-        </span>
-      </a>
-      <p class="sidebar-tagline">Composable Web Streams utilities with streaming JSON &amp; XML parsing.</p>
-    </div>
-    <div class="sidebar-links">
-      <a href="https://www.npmjs.com/package/@withremyinc/stream" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg>
-        npm
-      </a>
-      <a href="https://github.com/withremyinc/stream" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-        GitHub
-      </a>
-    </div>
-    <div class="sidebar-nav">`;
-  for (const cat of cats) {
-    html += `
-      <div class="nav-group">
-        <a href="#cat-${cat.id}" class="nav-group-title">${escapeHtml(cat.title)}</a>
-        <ul>`;
-    for (const api of cat.apis) {
-      html += `\n          <li><a href="#${api.name}">${escapeHtml(api.name)}</a></li>`;
-    }
-    html += `\n        </ul>\n      </div>`;
-  }
-  html += `
-      <div class="nav-group">
-        <a href="#cat-types" class="nav-group-title">Types</a>
-        <ul>`;
-  for (const t of typeDefinitions) {
-    html += `\n          <li><a href="#type-${t.name}">${escapeHtml(t.name)}</a></li>`;
-  }
-  html += `\n        </ul>\n      </div>`;
-  html += `\n    </div>\n  </nav>`;
-  return html;
-}
+// The Remy brandmark tile from remy-ts apps/landing-site Brandmark.astro.
+const BRAND_TILE_SVG = `<svg viewBox="0 0 38.38 38.24" aria-hidden="true" focusable="false"><rect width="38.38" height="38.24" rx="5.5" fill="#FFBA09"/><g transform="translate(8.497 7.596)"><path d="M 3.515 7.056 C 5.456 7.056 7.029 5.476 7.029 3.528 C 7.029 1.579 5.457 0 3.515 0 C 1.573 0 0 1.581 0 3.528 C 0 5.474 1.573 7.056 3.515 7.056 Z" fill="#FFBA09" transform="translate(11.751 4.576)"/><path d="M 15.882 15.666 C 16.767 15.376 17.584 14.933 18.303 14.37 C 20.277 12.826 21.512 10.368 21.376 7.624 C 21.287 5.823 20.598 4.195 19.513 2.91 C 18.007 1.124 15.742 0 13.26 0 L 12.648 0 C 8.211 0 4.371 3.109 3.416 7.477 C 2.432 11.988 1.148 17.765 0.012 22.533 C -0.05 22.792 0.144 23.041 0.408 23.041 L 8.385 23.041 C 8.58 23.041 8.748 22.902 8.785 22.707 C 9.203 20.531 9.854 16.695 9.854 16.695 L 10.978 16.695 L 10.052 22.569 C 10.012 22.819 10.203 23.045 10.454 23.045 L 19.484 23.045 C 19.8 23.045 19.995 22.699 19.834 22.424 L 15.881 15.667 Z M 15.265 11.633 C 13.324 11.633 11.75 10.052 11.75 8.104 C 11.75 6.156 13.323 4.576 15.265 4.576 C 17.207 4.576 18.78 6.157 18.78 8.104 C 18.78 10.051 17.207 11.633 15.265 11.633 Z" fill="#1E1B1C"/></g></svg>`;
 
-function pageShell({ title, navHtml, bodyHtml }) {
+const FAVICON_HREF = `data:image/svg+xml,${encodeURIComponent(
+  BRAND_TILE_SVG.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '),
+)}`;
+
+const NPM_ICON = `<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg>`;
+const GITHUB_ICON = `<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>`;
+
+const NPM_URL = "https://www.npmjs.com/package/@withremyinc/stream";
+const GITHUB_URL = "https://github.com/withremyinc/stream";
+
+// Brand faces load from Remy's Framer site. The licensed woff2 files must not
+// be copied into this public repository (remy-ts
+// packages/web-fonts/src/remy/LICENSING.md).
+const FONT_FACES = [
+  ["Polymath Text", 400, "normal", "4iibP246sPU3mcvtpO8KpHL1c"],
+  ["Polymath Text", 400, "italic", "cz80tLzRnT8qKjXt9XhilszfnQ"],
+  ["Polymath Text", 500, "normal", "yEeBNhXPFbiz8Gq2wRkhc7UeY"],
+  ["Polymath Text", 600, "normal", "cibcmen4o8rmcAW2zTRPJxoajh8"],
+  ["Polymath Text", 700, "normal", "RlvbizMGDfU4xGoUH5AijgNQXk"],
+  ["ABC Solar Display", 600, "normal", "2hK7zlrlUGrVRHfZunhr2KedIrU"],
+  ["ABC Solar Display", 800, "normal", "xr04h6QUOqeuLpKz0sTOegpujhQ"],
+]
+  .map(
+    ([family, weight, style, asset]) => `
+    @font-face {
+      font-family: "${family}";
+      src: url("https://framerusercontent.com/assets/${asset}.woff2") format("woff2");
+      font-weight: ${weight};
+      font-style: ${style};
+      font-display: swap;
+    }`,
+  )
+  .join("");
+
+const PRELOAD_FONTS = [
+  "4iibP246sPU3mcvtpO8KpHL1c",
+  "cibcmen4o8rmcAW2zTRPJxoajh8",
+  "2hK7zlrlUGrVRHfZunhr2KedIrU",
+]
+  .map(
+    (asset) =>
+      `\n  <link rel="preload" href="https://framerusercontent.com/assets/${asset}.woff2" as="font" type="font/woff2" crossorigin/>`,
+  )
+  .join("");
+
+function pageShell({ title, description, headHtml = "", headerHtml, sidebarHtml, bodyHtml, footerHtml }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>${title}</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap');
+  <meta name="description" content="${escapeHtml(description)}"/>
+  <meta name="theme-color" content="#FAF7EF"/>
+  <link rel="icon" href="${FAVICON_HREF}"/>${PRELOAD_FONTS}${headHtml}
+  <style>${FONT_FACES}
+    /* Metric-matched fallbacks so the swap does not shift layout. */
     @font-face {
-      font-family: "Rodger Bold";
-      src: url("https://framerusercontent.com/assets/WTgH0Lz1557m7kIAoJZYg7NHUcY.woff2") format("woff2");
-      font-display: swap;
-      font-style: normal;
-      font-weight: 700;
+      font-family: "Polymath Text Fallback";
+      src: local("Arial");
+      ascent-override: 96.42%;
+      descent-override: 28.12%;
+      line-gap-override: 0%;
+      size-adjust: 99.56%;
+    }
+    @font-face {
+      font-family: "ABC Solar Display Fallback";
+      src: local("Arial");
+      ascent-override: 92.29%;
+      descent-override: 25%;
+      line-gap-override: 0%;
+      size-adjust: 104.02%;
     }
 
     :root {
-      /* Brand palette — withremy.com */
-      --ink: #302127;
-      --cream: #feedc9;
-      --cream-soft: #fdf7ec;
-      --yellow: #fcb827;
-      --yellow-bright: #ffe24d;
-      --orange: #f37d39;
-      --blue: #4c93af;
-      --cyan-bg: #d7f1f7;
-      --line-strong: #e6ded2;
-
-      /* Semantic tokens (names reused throughout) */
-      --bg-color: #ffffff;
-      --text-primary: #302127;
-      --text-secondary: #635a5d;
-      --text-muted: #978f92;
-      --hover-bg: #fbf3e0;
-      --border-color: #efe9df;
-      --sidebar-w: 264px;
-      --font-stack: "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", helvetica, arial, sans-serif;
-      --font-display: "Rodger Bold", "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", helvetica, arial, sans-serif;
-      --mono: Menlo, Consolas, Monaco, "Adwaita Mono", "Liberation Mono", "Lucida Console", monospace;
+      /* Remy atomic kit: off-white is the ground, white is a surface on it. */
+      --ground: #faf7ef;
+      --surface: #ffffff;
+      --sunken: rgb(30 27 28 / 4%);
+      --ink: #1e1b1c;
+      --ink-tint-1: #464443;
+      --ink-tint-2: #74706d;
+      --text: rgb(30 27 28 / 82%);
+      --muted: rgb(30 27 28 / 56%);
+      --border: rgb(30 27 28 / 10%);
+      --border-strong: rgb(30 27 28 / 18%);
+      --yellow: #ffba09;
+      --yellow-25: #fffaee;
+      --yellow-50: #fff3d4;
+      --yellow-100: #ffe39d;
+      --yellow-700: #8f6600;
+      --paper: #fffaf2;
+      --shadow-rest: 0 0 0 1px rgb(30 27 28 / 8%), 0 1px 2px rgb(30 27 28 / 8%);
+      --shadow-pressed: 0 0 0 1px rgb(30 27 28 / 10%), inset 0 1px 2px rgb(30 27 28 / 8%);
+      --sidebar-w: 232px;
+      --display: "ABC Solar Display", "ABC Solar Display Fallback", sans-serif;
+      --body: "Polymath Text", "Polymath Text Fallback", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
-    html { scroll-behavior: smooth; scroll-padding-top: 24px; }
-
+    *, *::before, *::after { box-sizing: border-box; }
+    * { margin: 0; padding: 0; }
+    html {
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+      scroll-padding-top: 24px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
     body {
-      font-family: var(--font-stack);
-      background-color: var(--bg-color);
-      color: var(--text-primary);
-      line-height: 1.55;
-      font-size: 15px;
+      background: var(--ground);
+      color: var(--text);
+      font-family: var(--body);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: var(--yellow-100); color: var(--ink); }
+    a:focus-visible,
+    button:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* Header */
+    .site-header { border-bottom: 1px solid var(--border); }
+    .site-header__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 72px;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .logo__mark { display: inline-flex; width: 34px; height: 34px; flex: none; }
+    .logo__mark svg { width: 100%; height: 100%; }
+    .logo__wordmark {
+      font-family: var(--display);
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1;
       letter-spacing: -0.01em;
+    }
+    .logo__version {
+      align-self: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--sunken);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    .header-links { display: flex; gap: 10px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow-rest);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: box-shadow 160ms ease, background-color 160ms ease;
+    }
+    .button:hover { box-shadow: var(--shadow-pressed); background: var(--paper); }
+
+    /* Layout */
+    .docs-body {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 72px;
     }
 
     /* Sidebar */
-    .sidebar {
-      position: fixed;
-      top: 0; left: 0;
-      width: var(--sidebar-w);
-      height: 100vh;
+    .sidebar__nav {
+      position: sticky;
+      top: 0;
+      max-height: 100vh;
+      padding: 48px 4px 48px 0;
       overflow-y: auto;
-      border-right: 1px solid var(--border-color);
-      background: var(--cream-soft);
-      padding: 28px 20px;
-      z-index: 100;
-    }
-    .sidebar-header {
-      margin-bottom: 20px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--line-strong);
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      text-decoration: none;
-    }
-    .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--yellow);
-      border: 1px solid var(--ink);
-      box-shadow: 0 2px 0 var(--ink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex: none;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-    .brand:hover .brand-mark {
-      transform: translateY(-1px);
-      box-shadow: 0 3px 0 var(--ink);
-    }
-    .brand-text { display: flex; flex-direction: column; line-height: 1; }
-    .brand-name {
-      font-family: var(--font-display);
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: var(--ink);
-    }
-    .brand-scope {
-      font-family: var(--font-stack);
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-    .sidebar-tagline {
-      font-family: var(--font-stack);
-      font-size: 12.5px;
-      font-weight: 400;
-      color: var(--text-muted);
-      margin-top: 16px;
+      overscroll-behavior: contain;
+      font-size: 14px;
       line-height: 1.45;
-      letter-spacing: 0;
     }
-    .sidebar-links {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 22px;
-    }
-    .sidebar-links a {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+    .sidebar__label {
+      display: block;
+      margin: 0 0 10px;
+      color: var(--muted);
       font-size: 12px;
       font-weight: 600;
-      color: var(--ink);
-      text-decoration: none;
-      padding: 6px 12px;
-      border-radius: 100px;
-      background: #fff;
-      border: 1px solid var(--line-strong);
-      box-shadow: 0 2px 0 var(--line-strong);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s;
-    }
-    .sidebar-links a:hover {
-      background: var(--yellow);
-      border-color: var(--ink);
-      box-shadow: 0 2px 0 var(--ink);
-      transform: translateY(-1px);
-    }
-
-    .nav-group { margin-bottom: 16px; }
-    .nav-group-title {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--text-muted);
-      padding: 4px 10px;
       text-decoration: none;
-      transition: color 0.15s;
     }
-    .nav-group-title:hover { color: var(--orange); }
-    .nav-group ul { list-style: none; }
-    .nav-group li a {
+    .sidebar__pages,
+    .sidebar__list {
+      list-style: none;
+    }
+    .sidebar__pages { margin-bottom: 32px; }
+    .sidebar__pages li + li,
+    .sidebar__list li + li { margin-top: 2px; }
+    .sidebar__page-link,
+    .sidebar__link {
       display: block;
-      padding: 4px 10px 4px 16px;
-      font-size: 14px;
-      font-family: var(--font-stack);
-      color: var(--text-secondary);
+      padding: 5px 12px;
+      border-left: 2px solid transparent;
+      color: var(--muted);
       text-decoration: none;
-      border-radius: 8px;
-      transition: all 0.12s;
+      transition: color 120ms ease, border-color 120ms ease;
     }
-    .nav-group li a:hover {
-      background: #fff;
+    .sidebar__page-link:hover,
+    .sidebar__link:hover { color: var(--ink); }
+    .sidebar__page-link[aria-current="page"] {
+      border-left-color: var(--yellow);
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .sidebar__list { border-left: 1px solid var(--border); }
+    .sidebar__link { margin-left: -1px; }
+    .sidebar__link[aria-current="location"] {
+      border-left-color: var(--ink);
       color: var(--ink);
     }
+    .sidebar__group + .sidebar__group { margin-top: 20px; }
+    .sidebar__group-title {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .sidebar__group-title:hover,
+    .sidebar__group-title[aria-current="location"] { color: var(--yellow-700); }
+    .sidebar__sections > summary {
+      list-style: none;
+      cursor: default;
+    }
+    .sidebar__sections > summary::-webkit-details-marker { display: none; }
 
     /* Main */
-    .main {
-      margin-left: var(--sidebar-w);
+    .docs-main {
+      min-width: 0;
       max-width: 760px;
-      padding: 56px 48px 96px;
+      padding: 56px 0 120px;
+      overflow-wrap: break-word;
     }
 
     /* Hero */
-    .hero-header {
-      margin-bottom: 44px;
-      padding: 0;
-      background: none;
-      border: none;
-      border-radius: 0;
-      box-shadow: none;
+    .hero { margin-bottom: 40px; }
+    .eyebrow {
+      margin-bottom: 14px;
+      color: var(--yellow-700);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
     }
-    h1.hero-title {
-      font-family: var(--font-display);
-      font-size: 44px;
-      font-weight: 700;
-      letter-spacing: -1.5px;
-      line-height: 1.05;
+    .hero-title {
+      margin-bottom: 16px;
       color: var(--ink);
-      margin-bottom: 12px;
+      font-family: var(--display);
+      font-size: 52px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.05;
     }
-    p.hero-subtitle {
-      font-size: 17px;
-      color: var(--text-secondary);
-      max-width: 52ch;
-      line-height: 1.45;
+    .hero-subtitle {
+      max-width: 54ch;
+      color: var(--ink-tint-2);
+      font-size: 20px;
+      letter-spacing: -0.01em;
+      line-height: 1.4;
     }
 
-    /* Section headers */
-    .api-section { margin-bottom: 12px; }
-    .section-header {
-      margin: 8px 0 4px;
-      padding-bottom: 12px;
+    /* Page cards under the hero */
+    .page-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 72px;
     }
-    .section-title {
-      font-family: var(--font-display);
-      font-size: 28px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-      line-height: 1.1;
+    .page-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 16px 18px 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+    a.page-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 4px 8px -2px rgb(30 27 28 / 8%);
+    }
+    .page-card[aria-current="page"] {
+      border-color: var(--yellow-100);
+      background: var(--yellow-25);
+    }
+    .page-card__title {
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 600;
     }
-    .section-title::after {
-      content: "";
-      flex: 1;
-      height: 3px;
-      border-radius: 100px;
+    .page-card__arrow {
+      color: var(--muted);
+      transition: transform 160ms ease, color 160ms ease;
+    }
+    a.page-card:hover .page-card__arrow { color: var(--ink); transform: translateX(2px); }
+    .page-card__current {
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
       background: var(--yellow);
-      opacity: 0.5;
+      box-shadow: 0 0 0 3px var(--yellow-100);
+    }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .page-card__desc { font-size: 14px; line-height: 1.45; color: var(--muted); }
+
+    /* Sections */
+    .api-section + .api-section { margin-top: 72px; }
+    .section-header { margin-bottom: 8px; }
+    .section-title {
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: 34px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
     }
     .section-subtitle {
-      font-size: 14px;
-      color: var(--text-muted);
       margin-top: 6px;
+      color: var(--muted);
+      font-size: 16px;
     }
-
 
     /* API items */
-    details { outline: none; }
-    summary { list-style: none; outline: none; }
-    summary::-webkit-details-marker { display: none; }
-    .api-item {
-      padding: 30px 0;
-      border-bottom: 1px solid var(--border-color);
-    }
-    .api-item:last-child { border-bottom: none; }
+    .api-item { padding: 36px 0; }
+    .api-item + .api-item { border-top: 1px solid var(--border); }
     .api-name {
-      font-size: 19px;
-      font-weight: 700;
-      font-family: var(--font-stack);
-      letter-spacing: -0.02em;
+      margin-bottom: 8px;
       color: var(--ink);
-      margin: 0 0 10px 0;
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
     }
-    .api-name a {
-      color: inherit;
-      text-decoration: none;
-    }
+    .api-name a { color: inherit; text-decoration: none; }
     .api-name a::after {
-      content: ' #';
-      color: var(--orange);
+      content: " #";
+      color: var(--yellow-700);
       opacity: 0;
-      transition: opacity 0.15s;
-      font-weight: 700;
+      transition: opacity 120ms ease;
     }
-    .api-name:hover a::after {
-      opacity: 1;
-    }
+    .api-name:hover a::after { opacity: 1; }
     .api-description {
-      font-size: 14px;
-      color: var(--text-secondary);
-      line-height: 1.5;
-      margin-bottom: 10px;
+      margin-bottom: 14px;
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.55;
     }
-    .api-description code {
+    .api-description code,
+    .prose :not(pre) > code {
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgb(30 27 28 / 6%);
+      color: var(--ink);
       font-family: var(--mono);
-      font-size: 0.9em;
-      color: var(--text-primary);
-      background: var(--hover-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 4px;
-      padding: 1px 4px;
+      font-size: 0.86em;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
     }
     .api-signature {
-      padding: 0;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--sunken);
       overflow-x: auto;
     }
-    .api-signature pre.shiki {
-      margin: 0;
-      padding: 0;
-      background: none !important;
-    }
+    .api-signature pre.shiki { background: none !important; }
     .api-signature code {
-      font-size: 12px;
       font-family: var(--mono);
-      color: var(--text-muted) !important;
-      white-space: pre;
+      font-size: 12.5px;
       line-height: 1.5;
+      white-space: pre;
     }
-    .api-signature .line span {
-      color: var(--text-muted) !important;
-    }
+    .api-signature .line span { color: var(--ink-tint-1) !important; }
 
     /* Type cross-reference links inside signatures + type definitions */
     a.type-link {
       color: inherit;
-      text-decoration: none;
-      border-bottom: 1px dashed var(--orange);
-      transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-decoration-color: rgb(30 27 28 / 40%);
+      text-underline-offset: 3px;
+      transition: text-decoration-color 120ms ease, background-color 120ms ease;
     }
     a.type-link:hover {
-      border-bottom-color: var(--orange);
-      color: var(--orange) !important;
-      background: rgba(243, 125, 57, 0.08);
-    }
-    .api-signature a.type-link:hover {
-      color: var(--orange) !important;
+      text-decoration-style: solid;
+      text-decoration-color: var(--yellow);
+      background: var(--yellow-50);
     }
 
     /* Type preview popover (Wikipedia-style) */
@@ -1579,22 +1671,19 @@ function pageShell({ title, navHtml, bodyHtml }) {
       z-index: 1000;
       max-width: 480px;
       min-width: 280px;
-      background: var(--bg-color);
-      border: 1px solid var(--line-strong);
-      border-radius: 12px;
-      box-shadow:
-        0 1px 2px rgba(48, 33, 39, 0.05),
-        0 10px 28px rgba(48, 33, 39, 0.12);
       padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow:
+        0 12px 16px -4px rgb(30 27 28 / 10%),
+        0 4px 6px -2px rgb(30 27 28 / 5%);
       pointer-events: auto;
       opacity: 0;
       transform: translateY(-2px);
-      transition: opacity 0.12s ease-out, transform 0.12s ease-out;
+      transition: opacity 120ms ease-out, transform 120ms ease-out;
     }
-    .type-preview.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .type-preview.visible { opacity: 1; transform: translateY(0); }
     .type-preview-header {
       display: flex;
       align-items: center;
@@ -1603,230 +1692,205 @@ function pageShell({ title, navHtml, bodyHtml }) {
       margin-bottom: 8px;
     }
     .type-preview-name {
+      color: var(--ink);
       font-family: var(--mono);
       font-size: 13px;
       font-weight: 600;
-      color: var(--text-primary);
     }
     .type-preview-jump {
-      font-size: 11px;
-      color: var(--text-muted);
-      text-decoration: none;
       padding: 2px 6px;
-      border-radius: 4px;
-      transition: background-color 0.15s, color 0.15s;
-    }
-    .type-preview-jump:hover {
-      background: var(--hover-bg);
-      color: var(--text-primary);
-    }
-    .type-preview pre.shiki {
-      margin: 0;
-      padding: 0;
-      background: none !important;
-      max-height: 320px;
-      overflow: auto;
-    }
-    .type-preview code {
-      font-family: var(--mono);
+      border-radius: 6px;
+      color: var(--muted);
       font-size: 12px;
-      line-height: 1.55;
-      white-space: pre;
+      text-decoration: none;
+      transition: background-color 120ms ease, color 120ms ease;
     }
+    .type-preview-jump:hover { background: var(--sunken); color: var(--ink); }
+    .type-preview .code-preview {
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: none;
+    }
+    .type-preview pre.shiki { max-height: 320px; overflow: auto; }
     @media (max-width: 768px) {
       .type-preview { display: none !important; }
     }
 
-
-    /* Marble + Code combined block */
+    /* Marble + code card */
     .api-visual {
-      border: 1px solid var(--line-strong);
-      border-radius: 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
       overflow: hidden;
-      box-shadow: 0 3px 0 var(--border-color);
     }
-    .api-visual .marble-diagram {
-      background: var(--cream-soft);
-      padding: 18px 12px;
-      border-bottom: 1px solid var(--line-strong);
+    .marble-diagram {
       display: flex;
       justify-content: center;
+      padding: 20px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--paper);
     }
-    .api-visual .code-preview {
-      padding: 14px 16px;
-      border-radius: 0;
-    }
-    .marble-svg {
-      width: 100%;
-      max-width: 520px;
-      height: auto;
-    }
+    .marble-svg { width: 100%; max-width: 520px; height: auto; }
 
-    /* Code Preview */
+    /* Code */
     .code-preview {
-      padding: 14px 16px;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
       overflow-x: auto;
-      border: 1px solid var(--line-strong);
-      border-radius: 12px;
-      background: var(--cream-soft);
     }
-    .api-visual .code-preview {
-      border: none;
-      border-radius: 0;
-      background: #fff;
-    }
-    .code-preview pre.shiki {
-      margin: 0;
-      padding: 0;
-      background: none !important;
-    }
+    .api-visual .code-preview { border: none; border-radius: 0; }
+    .code-preview pre.shiki { background: none !important; }
     .code-preview code {
       font-family: var(--mono);
-      font-size: 12px;
+      font-size: 13px;
       line-height: 1.6;
       white-space: pre;
     }
 
-    /* Active page in sidebar */
-    .nav-group li a.is-active {
-      background: var(--cream);
-      color: var(--ink);
-      font-weight: 600;
-    }
-
-    /* TOC card under the hero */
-    .toc-card {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin: 0 0 52px;
-      padding: 14px;
-      border: 1px solid var(--line-strong);
-      border-radius: 16px;
-      background: var(--cream-soft);
-    }
-    .toc-card-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      padding: 4px 8px 8px;
-    }
-    .toc-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      text-decoration: none;
-      border: 1px solid transparent;
-      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
-    }
-    .toc-item:hover {
-      background: #fff;
-      border-color: var(--line-strong);
-      transform: translateX(2px);
-    }
-    .toc-item.is-here { cursor: default; }
-    .toc-item.is-here:hover { background: transparent; border-color: transparent; transform: none; }
-    .toc-item-text { display: flex; flex-direction: column; gap: 2px; flex: 1; }
-    .toc-item-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--ink);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .toc-here-tag {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      color: var(--ink);
-      background: var(--yellow);
-      padding: 2px 7px;
-      border-radius: 100px;
-    }
-    .toc-item-desc { font-size: 13px; color: var(--text-secondary); }
-    .toc-item-arrow {
-      font-size: 16px;
-      color: var(--text-muted);
-      transition: color 0.12s ease, transform 0.12s ease;
-    }
-    .toc-item:hover .toc-item-arrow { color: var(--orange); transform: translateX(2px); }
-    .toc-item.is-here .toc-item-arrow { display: none; }
-
     /* Guide prose */
-    .guide-hero .hero-title { font-family: var(--font-display); }
-    .prose { max-width: 660px; }
-    .prose p {
-      font-size: 15.5px;
-      line-height: 1.7;
-      color: var(--text-secondary);
-      margin: 0 0 16px;
-    }
-    .prose p.lead {
-      font-size: 18px;
-      line-height: 1.6;
-      color: var(--ink);
-    }
-    .prose ul {
-      margin: 0 0 16px;
-      padding-left: 22px;
-    }
+    .prose p,
     .prose li {
-      font-size: 15.5px;
-      line-height: 1.6;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
+      color: var(--text);
+      font-size: 17px;
+      line-height: 1.7;
     }
-    .prose strong { color: var(--ink); font-weight: 600; }
-    .prose code {
-      font-family: var(--mono);
-      font-size: 0.86em;
-      background: var(--cream-soft);
-      border: 1px solid var(--line-strong);
-      border-radius: 6px;
-      padding: 1px 5px;
+    .prose p { margin: 0 0 18px; }
+    .prose p.lead {
       color: var(--ink);
+      font-size: 19px;
+      line-height: 1.6;
     }
+    .prose ul { margin: 0 0 18px; padding-left: 24px; }
+    .prose h3 {
+      margin: 32px 0 10px;
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .prose li + li { margin-top: 8px; }
+    .prose li::marker { color: var(--ink-tint-2); }
+    .prose strong { color: var(--ink); font-weight: 600; }
     .prose a {
-      color: var(--orange);
-      text-decoration: none;
-      border-bottom: 1px solid rgba(243, 125, 57, 0.35);
-      transition: border-color 0.12s ease;
+      color: var(--ink);
+      text-decoration: underline;
+      text-decoration-color: rgb(30 27 28 / 35%);
+      text-underline-offset: 2px;
+      transition: text-decoration-color 120ms ease;
     }
-    .prose a:hover { border-bottom-color: var(--orange); }
-    .prose .code-preview { margin: 18px 0; }
-    .guide-section .section-header { padding-bottom: 8px; }
+    .prose a:hover { text-decoration-color: currentcolor; }
+    .prose .code-preview { margin: 20px 0 24px; }
+    .guide-section .section-header { margin-bottom: 16px; }
+    .guide-section + .guide-section { margin-top: 56px; }
+    .guide-section .section-title { font-size: 30px; }
 
     /* Callout */
     .callout {
-      background: var(--cream);
-      border: 1px solid var(--line-strong);
-      border-radius: 12px;
-      padding: 16px 18px;
-      margin: 4px 0 18px;
-      font-size: 15px;
-      line-height: 1.6;
+      margin: 4px 0 20px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: var(--yellow-50);
       color: var(--ink);
+      font-size: 17px;
+      line-height: 1.6;
     }
-    .callout strong { color: var(--ink); }
+    .callout strong { font-weight: 600; }
 
-    /* Mobile */
-    @media (max-width: 768px) {
-      .sidebar { display: none; }
-      .main { margin-left: 0; padding: 24px 16px 60px; }
+    /* Footer */
+    .site-footer {
+      padding: 32px 0 48px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .site-footer__inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px 32px;
+    }
+    .site-footer a { color: var(--muted); text-decoration: none; }
+    .site-footer a:hover { color: var(--ink); }
+    .site-footer__links { display: flex; gap: 24px; list-style: none; }
+
+    @media (max-width: 960px) {
+      .container { padding: 0 20px; }
+      .docs-body { display: block; }
+      .sidebar { border-bottom: 1px solid var(--border); }
+      .sidebar__nav {
+        position: static;
+        max-height: none;
+        padding: 20px 0;
+        overflow: visible;
+      }
+      .sidebar__pages {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .sidebar__pages li + li { margin-top: 0; }
+      .sidebar__page-link {
+        padding: 6px 12px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--surface);
+      }
+      .sidebar__page-link[aria-current="page"] {
+        border-color: var(--ink);
+        font-weight: 600;
+      }
+      .sidebar__sections > summary {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        cursor: pointer;
+      }
+      .sidebar__sections > summary::after {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-right: 1.5px solid currentcolor;
+        border-bottom: 1.5px solid currentcolor;
+        transform: translateY(-2px) rotate(45deg);
+        transition: transform 120ms ease;
+      }
+      .sidebar__sections[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+      .sidebar__sections[open] > summary { margin-bottom: 12px; }
+      .docs-main { padding: 36px 0 80px; }
+      .hero-title { font-size: 40px; }
+      .hero-subtitle { font-size: 18px; }
+    }
+
+    @media (max-width: 640px) {
+      .logo__version { display: none; }
+      .button { padding: 0 10px; }
+      .page-cards { grid-template-columns: 1fr; margin-bottom: 56px; }
+      .hero-title { font-size: 34px; }
+      .section-title { font-size: 28px; }
+      .guide-section .section-title { font-size: 25px; }
+      .prose p, .prose li, .callout { font-size: 16px; }
+      .prose p.lead { font-size: 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
     }
   </style>
 </head>
 <body>
-  ${navHtml}
-  <main class="main">
-    ${bodyHtml}
-  </main>
+  ${headerHtml}
+  <div class="docs-body container">
+    ${sidebarHtml}
+    <main class="docs-main">
+      ${bodyHtml}
+    </main>
+  </div>
+  ${footerHtml}
   <script>
     (function () {
       const SHOW_DELAY = 220;
@@ -1975,6 +2039,55 @@ function pageShell({ title, navHtml, bodyHtml }) {
       });
     })();
   </script>
+  <script>
+    (function () {
+      // Sidebar: stays open on desktop, collapses behind its summary on small screens.
+      const details = document.querySelector(".sidebar__sections");
+      const narrow = window.matchMedia("(max-width: 960px)");
+      if (details) {
+        if (narrow.matches) details.open = false;
+        details.querySelector("summary").addEventListener("click", function (e) {
+          if (!narrow.matches) e.preventDefault();
+        });
+      }
+
+      // Highlight the section currently in view.
+      const nav = document.querySelector(".sidebar__nav");
+      const pairs = [];
+      document.querySelectorAll(".sidebar__link, .sidebar__group-title").forEach(function (link) {
+        const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+        if (target) pairs.push([link, target]);
+      });
+      let current = null;
+      let queued = false;
+      function update() {
+        queued = false;
+        let next = null;
+        for (const [link, target] of pairs) {
+          if (target.getBoundingClientRect().top > 120) break;
+          next = link;
+        }
+        if (next === current) return;
+        if (current) current.removeAttribute("aria-current");
+        current = next;
+        if (!current) return;
+        current.setAttribute("aria-current", "location");
+        if (nav && nav.scrollHeight > nav.clientHeight) {
+          const l = current.getBoundingClientRect();
+          const n = nav.getBoundingClientRect();
+          if (l.top < n.top + 48) nav.scrollTop -= n.top + 48 - l.top;
+          else if (l.bottom > n.bottom - 48) nav.scrollTop += l.bottom - (n.bottom - 48);
+        }
+      }
+      window.addEventListener("scroll", function () {
+        if (!queued) {
+          queued = true;
+          requestAnimationFrame(update);
+        }
+      }, { passive: true });
+      update();
+    })();
+  </script>
 </body>
 </html>`;
 }
@@ -1982,124 +2095,150 @@ function pageShell({ title, navHtml, bodyHtml }) {
 // ─── Pages ──────────────────────────────────────────────────────────────────
 
 const SITE_PAGES = [
-  { id: "guide", href: "streams.html", label: "Thinking in Streams" },
-  { id: "api", href: "index.html", label: "API Reference" },
-  { id: "skill", href: "skill.html", label: "Agent Skill" },
+  {
+    id: "guide",
+    href: "index.html",
+    label: "Thinking in Streams",
+    blurb: "Why to stream model output, and how to think about streams.",
+  },
+  {
+    id: "api",
+    href: "api.html",
+    label: "API Reference",
+    blurb: "Every function, with a marble diagram and an example.",
+  },
+  {
+    id: "skill",
+    href: "skill.html",
+    label: "Agent Skill",
+    blurb: "Rules that teach coding agents to write stream pipelines.",
+  },
 ];
 
-function renderPagesNav(active) {
-  let html = `\n      <div class="nav-group">\n        <span class="nav-group-title">Pages</span>\n        <ul>`;
-  for (const p of SITE_PAGES) {
-    const cur = p.id === active ? ' aria-current="page" class="is-active"' : "";
-    html += `\n          <li><a href="${p.href}"${cur}>${escapeHtml(p.label)}</a></li>`;
-  }
-  html += `\n        </ul>\n      </div>`;
-  return html;
+function renderHeader() {
+  return `<header class="site-header">
+    <div class="container site-header__inner">
+      <a class="logo" href="index.html" aria-label="@withremyinc/stream">
+        <span class="logo__mark">${BRAND_TILE_SVG}</span>
+        <span class="logo__wordmark" aria-hidden="true">stream</span>
+        <span class="logo__version">v${escapeHtml(PACKAGE_VERSION)}</span>
+      </a>
+      <nav class="header-links" aria-label="Project">
+        <a class="button" href="${NPM_URL}" target="_blank" rel="noopener">${NPM_ICON}npm</a>
+        <a class="button" href="${GITHUB_URL}" target="_blank" rel="noopener">${GITHUB_ICON}GitHub</a>
+      </nav>
+    </div>
+  </header>`;
 }
 
-function renderTocCard(active) {
-  const blurbs = {
-    guide: "New to streams? Start with the mental model.",
-    api: "Every helper, with marble diagrams + examples.",
-    skill: "Drop-in instructions so AI agents get streams right.",
-  };
-  let rows = "";
+function renderFooter() {
+  return `<footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>MIT License · Built by <a href="https://www.withremy.com" target="_blank" rel="noopener">Remy</a></span>
+      <ul class="site-footer__links">
+        <li><a href="${NPM_URL}" target="_blank" rel="noopener">npm</a></li>
+        <li><a href="${GITHUB_URL}" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="${GITHUB_URL}/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></li>
+      </ul>
+    </div>
+  </footer>`;
+}
+
+function renderPageCards(active) {
+  let cards = "";
   for (const p of SITE_PAGES) {
     const here = p.id === active;
-    rows += `\n      <a class="toc-item${here ? " is-here" : ""}" href="${here ? "#" : p.href}"${here ? ' aria-current="page"' : ""}>
-        <span class="toc-item-text">
-          <span class="toc-item-title">${escapeHtml(p.label)}${here ? ' <span class="toc-here-tag">you are here</span>' : ""}</span>
-          <span class="toc-item-desc">${escapeHtml(blurbs[p.id])}</span>
-        </span>
-        <span class="toc-item-arrow" aria-hidden="true">→</span>
-      </a>`;
+    const tag = here
+      ? '<span class="page-card__current"><span class="visually-hidden">(current page)</span></span>'
+      : '<span class="page-card__arrow" aria-hidden="true">→</span>';
+    const open = here ? '<div class="page-card" aria-current="page">' : `<a class="page-card" href="${p.href}">`;
+    cards += `
+      ${open}
+        <span class="page-card__title">${escapeHtml(p.label)}${tag}</span>
+        <span class="page-card__desc">${escapeHtml(p.blurb)}</span>
+      ${here ? "</div>" : "</a>"}`;
   }
-  return `<nav class="toc-card" aria-label="Site pages">
-      <span class="toc-card-label">Start here</span>${rows}
+  return `<nav class="page-cards" aria-label="Site pages">${cards}
     </nav>`;
 }
 
-function renderSidebar({ active, groupsHtml = "" }) {
-  return `<nav class="sidebar">
-    <div class="sidebar-header">
-      <a class="brand" href="https://www.npmjs.com/package/@withremyinc/stream" target="_blank" rel="noopener">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 245 244" width="19" height="19" fill="none" stroke="#302127" stroke-width="36" stroke-linecap="round">
-            <path d="M18 142.515C37.1392 126.32 55.0015 108.629 70.3638 88.7807C83.1654 72.2409 97.4587 40.3036 92.552 19.1415C91.5234 14.7056 82.9118 24.3798 80.5 28.0003C67.6628 47.2709 53.0406 87.9162 86.5 93C110.35 96.6237 178.12 25.736 159.699 59.5492C151.436 74.7143 143.083 89.7157 136.697 105.805C130.415 121.634 120.704 149.206 117.405 170.017C114 191.5 120.5 221.5 151.171 225.5C181.663 229.477 211.133 196.674 226.388 173.791"/>
-          </svg>
-        </span>
-        <span class="brand-text">
-          <span class="brand-name">stream</span>
-          <span class="brand-scope">@withremyinc</span>
-        </span>
-      </a>
-      <p class="sidebar-tagline">Composable Web Streams utilities with streaming JSON &amp; XML parsing.</p>
-    </div>
-    <div class="sidebar-links">
-      <a href="https://www.npmjs.com/package/@withremyinc/stream" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg>
-        npm
-      </a>
-      <a href="https://github.com/withremyinc/stream" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-        GitHub
-      </a>
-    </div>
-    <div class="sidebar-nav">${renderPagesNav(active)}${groupsHtml}
-    </div>
-  </nav>`;
+function renderHero({ eyebrow, title, subtitle }) {
+  return `<header class="hero">
+      <p class="eyebrow">${escapeHtml(eyebrow)}</p>
+      <h1 class="hero-title">${title}</h1>
+      <p class="hero-subtitle">${subtitle}</p>
+    </header>`;
+}
+
+function renderSidebar({ active, sectionsHtml }) {
+  let pages = "";
+  for (const p of SITE_PAGES) {
+    const cur = p.id === active ? ' aria-current="page"' : "";
+    pages += `\n          <li><a class="sidebar__page-link" href="${p.href}"${cur}>${escapeHtml(p.label)}</a></li>`;
+  }
+  return `<aside class="sidebar">
+      <nav class="sidebar__nav" aria-label="Documentation">
+        <p class="sidebar__label">Docs</p>
+        <ul class="sidebar__pages">${pages}
+        </ul>
+        <details class="sidebar__sections" open>
+          <summary class="sidebar__label">On this page</summary>${sectionsHtml}
+        </details>
+      </nav>
+    </aside>`;
+}
+
+function renderSectionList(items) {
+  let html = `\n          <ul class="sidebar__list">`;
+  for (const [id, label] of items) {
+    html += `\n            <li><a class="sidebar__link" href="#${id}">${escapeHtml(label)}</a></li>`;
+  }
+  return `${html}\n          </ul>`;
 }
 
 function renderApiNavGroups(cats) {
+  const groups = [
+    ...cats.map((cat) => ({
+      id: `cat-${cat.id}`,
+      title: cat.title,
+      items: cat.apis.map((api) => [api.name, api.name]),
+    })),
+    {
+      id: "cat-types",
+      title: "Types",
+      items: typeDefinitions.map((t) => [`type-${t.name}`, t.name]),
+    },
+  ];
   let html = "";
-  for (const cat of cats) {
-    html += `\n      <div class="nav-group">\n        <a href="#cat-${cat.id}" class="nav-group-title">${escapeHtml(cat.title)}</a>\n        <ul>`;
-    for (const api of cat.apis) {
-      html += `\n          <li><a href="#${api.name}">${escapeHtml(api.name)}</a></li>`;
-    }
-    html += `\n        </ul>\n      </div>`;
+  for (const g of groups) {
+    html += `\n          <div class="sidebar__group">
+            <a class="sidebar__group-title" href="#${g.id}">${escapeHtml(g.title)}</a>${renderSectionList(g.items)}
+          </div>`;
   }
-  html += `\n      <div class="nav-group">\n        <a href="#cat-types" class="nav-group-title">Types</a>\n        <ul>`;
-  for (const t of typeDefinitions) {
-    html += `\n          <li><a href="#type-${t.name}">${escapeHtml(t.name)}</a></li>`;
-  }
-  html += `\n        </ul>\n      </div>`;
   return html;
 }
 
 function renderGuideNavGroups() {
-  const sections = [
-    ["why", "Why streams?"],
-    ["api", "The API in three nouns"],
-    ["pull", "Pull, not push"],
+  return renderSectionList([
+    ["why", "Text streams, JSON doesn't"],
+    ["partial-json", "Parse JSON as it arrives"],
+    ["generative-ui", "Generative UI"],
+    ["messy-output", "Models don't send clean JSON"],
+    ["web-streams", "Why Web Streams"],
     ["chain", "Keep one chain"],
-    ["mental-model", "A mental model"],
-    ["pipeline", "Your first pipeline"],
-    ["when-not", "When not to use streams"],
-    ["next", "Where this library fits"],
-  ];
-  let html = `\n      <div class="nav-group">\n        <span class="nav-group-title">On this page</span>\n        <ul>`;
-  for (const [id, label] of sections) {
-    html += `\n          <li><a href="#${id}">${escapeHtml(label)}</a></li>`;
-  }
-  html += `\n        </ul>\n      </div>`;
-  return html;
+    ["mental-model", "Arrays spread over time"],
+    ["when-not", "When to skip streams"],
+  ]);
 }
 
 function renderSkillNavGroups() {
-  const sections = [
+  return renderSectionList([
     ["install", "Install"],
     ["skill-model", "What it teaches"],
     ["skill-rules", "Core rules"],
     ["skill-references", "Included references"],
     ["skill-source", "Source of truth"],
-  ];
-  let html = `\n      <div class="nav-group">\n        <span class="nav-group-title">On this page</span>\n        <ul>`;
-  for (const [id, label] of sections) {
-    html += `\n          <li><a href="#${id}">${escapeHtml(label)}</a></li>`;
-  }
-  html += `\n        </ul>\n      </div>`;
-  return html;
+  ]);
 }
 
 function guideSection(id, title, inner) {
@@ -2113,14 +2252,78 @@ function guideSection(id, title, inner) {
 }
 
 function renderGuideBody() {
-  const ex1 = highlight(`// A stream is values arriving over time — not all at once.
-const response = await fetch("/big.log");
-if (!response.body) throw new Error("Response has no body");
-const lines = response.body
-  .pipeThrough(new TextDecoderStream())
-  .pipeThrough(splitLines()); // ReadableStream<string>`);
+  const partialJson = highlight(`import { arrayStream, jsonToJSObject, parseJSON } from "@withremyinc/stream";
 
-  const ex2 = highlight(`import { arrayStream, collect, filter, map } from "@withremyinc/stream";
+// Tool-call arguments, in the pieces a model sends them.
+const toolArgs = arrayStream([
+  '{"path":"src/Bu',
+  'tton.tsx","contents":"export function',
+  ' Button() {',
+  ' return <button />; }"}',
+]);
+
+const snapshots = toolArgs
+  .pipeThrough(parseJSON({ emitPartialStrings: true }))
+  .pipeThrough(jsonToJSObject());
+
+for await (const args of snapshots) render(args);
+// {}
+// { path: "src/Bu" }
+// { path: "src/Button.tsx" }
+// { path: "src/Button.tsx", contents: "export function" }
+// { path: "src/Button.tsx", contents: "export function Button() {" }
+// …`);
+
+  const jsonSpec = highlight(`import { jsonToJSObject, parseJSON } from "@withremyinc/stream";
+
+const registry = { WeatherCard, FlightList, Chart };
+
+// The model answers with { "component": "WeatherCard", "props": { ... } }.
+const specs = reply
+  .pipeThrough(parseJSON({ emitPartialStrings: true }))
+  .pipeThrough(jsonToJSObject());
+
+for await (const spec of specs) setSpec(structuredClone(spec));
+
+function GeneratedUI({ spec }) {
+  // "Weath" isn't in the registry, so nothing mounts until the name is complete.
+  const Component = registry[spec.component];
+  return Component ? <Component {...spec.props} /> : null;
+}`, "tsx");
+
+  const inlineTags = highlight(`import { parseXML } from "@withremyinc/stream";
+
+const parts = reply.pipeThrough(parseXML({ textMode: "delta" }));
+
+for await (const part of parts) {
+  if (part.type === "onText") appendText(part.value);
+  if (part.type === "onElementBegin") mount(part.name, part.attributes);
+}
+
+// Chunks: 'Lisbon looks warm this week. <weath'
+//         'er city="Lisbon" days="5" /> Pack li'
+//         'ght.'
+//
+// onText         "Lisbon looks warm this week. "
+// onElementBegin weather [city="Lisbon", days="5"]
+// onText         " Pack li"
+// onText         "ght."`);
+
+  const mixed = highlight(`// The reply is prose with a \`\`\`json block somewhere in the middle.
+const plan = replyText
+  .pipeThrough(extractDelimiter({ allowLanguages: ["json"] }))
+  .pipeThrough(parseJSON({ emitPartialStrings: true }))
+  .pipeThrough(jsonToJSObject());`);
+
+  const fetchExample = highlight(`const response = await fetch("/api/chat", { method: "POST", body });
+if (!response.body) throw new Error("Response has no body");
+
+const args = response.body
+  .pipeThrough(new TextDecoderStream())
+  .pipeThrough(parseJSON({ emitPartialStrings: true }))
+  .pipeThrough(jsonToJSObject());`);
+
+  const arrays = highlight(`import { arrayStream, collect, filter, map } from "@withremyinc/stream";
 
 const output = await collect(
   arrayStream([1, 2, 3, 4])
@@ -2129,82 +2332,68 @@ const output = await collect(
 );
 // [6, 8]`);
 
-  const ex3 = highlight(`import { parseJSON } from "@withremyinc/stream";
-
-// Tokens from an LLM arrive a few characters at a time.
-// parseJSON emits structured events as soon as it can — no waiting
-// for the closing brace.
-modelStream
-  .pipeThrough(parseJSON({ emitPartialStrings: true }))
-  .pipeTo(renderAsItStreams());`);
-
   return `
-    <header class="hero-header guide-hero">
-      <h1 class="hero-title">Thinking in Streams</h1>
-      <p class="hero-subtitle">A short, friendly mental model for the Web Streams API — and how this library helps you work with data that arrives over time.</p>
-    </header>
-    ${renderTocCard("guide")}
+    ${renderHero({
+      eyebrow: "Guide",
+      title: "Thinking in Streams",
+      subtitle: "How to show a model's output while it's still being written, and why Web Streams are the right tool for it.",
+    })}
+    ${renderPageCards("guide")}
 
-    ${guideSection("why", "Why streams?", `
-      <p class="lead">Most code assumes you have all your data before you start: an array in memory, a full response body, a complete file. Streams are for the (very common) case where you <em>don't</em> — where data shows up a piece at a time.</p>
-      <p>Think about an LLM typing out a response, a multi-gigabyte log file, rows from a database cursor, or bytes off a network socket. Waiting for the <em>last</em> piece before you do anything means more memory, more latency, and a worse experience. Streams let you start working on the first chunk while the rest is still on its way.</p>
-      <div class="callout">
-        <strong>The one-sentence version:</strong> a stream is a sequence of values that arrive over time, that you process one chunk at a time without ever holding the whole thing in memory.
-      </div>`)}
+    ${guideSection("why", "Text streams, JSON doesn't", `
+      <p class="lead">Every chat app streams text. Tokens arrive, you append them, and the reply types itself out. Users expect that now.</p>
+      <p>Then the model calls a tool, and the screen freezes. Tool arguments are JSON, and <code>JSON.parse</code> can't read half a document. So the app holds everything until the last brace arrives, and the user watches a spinner while the model writes a 200-line file they could have been reading.</p>
+      <p>The same thing happens whenever you ask a model for structure: props for a component, a list of search queries, a plan with steps. The more you ask for, the longer the user waits to see any of it.</p>`)}
 
-    ${guideSection("api", "The API in three nouns", `
-      <p>The <a href="https://developer.mozilla.org/en-US/docs/Web/API/Streams_API" target="_blank" rel="noopener">Web Streams API</a> is built into modern browsers, Node, Deno, and Bun. You really only need three nouns:</p>
+    ${guideSection("partial-json", "Parse JSON as it arrives", `
+      <p><code>parseJSON</code> reads JSON one chunk at a time and reports each key and value as soon as it can. Pipe that into <code>jsonToJSObject</code> and you get the object so far, rebuilt after every change, including strings the model is still writing.</p>
+      <div class="code-preview">${partialJson}</div>
+      <p>Your UI can show <code>src/Button.tsx</code> after the second chunk and start showing the file after the third.</p>
+      <p><code>jsonToJSObject</code> hands you the same object each time and updates it in place, which is why it's cheap to emit on every change. Copy it before you keep it. React, for one, skips the re-render if you set state to an object it already has.</p>`)}
+
+    ${guideSection("generative-ui", "Stream the interface, not just the words", `
+      <p class="lead">In generative UI the model decides what to show as well as what to say. It picks a component and fills in its props, and your app renders the result: a weather card, a flight list, a chart.</p>
+      <p>That output is structured, so it has the same problem as a tool call. Without a streaming parser the card appears all at once, after the model has finished every field. With one, the card mounts as soon as the model names it and fills in while the rest arrives.</p>
+      <h3>A JSON spec</h3>
+      <p>The common format is a JSON object with a component name and its props, sent as a tool call or as structured output.</p>
+      <div class="code-preview">${jsonSpec}</div>
+      <p>A few things decide whether this feels good:</p>
       <ul>
-        <li><strong>ReadableStream</strong> — a source you pull values <em>out of</em> (a file, a fetch body, an array you wrap).</li>
-        <li><strong>WritableStream</strong> — a sink you push values <em>into</em> (a file, the console, a socket).</li>
-        <li><strong>TransformStream</strong> — a step in the middle: values go in, (different) values come out.</li>
+        <li><strong>Components get partial props.</strong> A five-day forecast may have two days so far, and the last one may have half a summary. Build components that render whatever they have and show placeholders for the rest. Most of the work in generative UI is here, not in the parsing.</li>
+        <li><strong>Key order is display order.</strong> The model writes keys in sequence, so put <code>component</code> before <code>props</code>, and short fields before long ones, so the layout appears before the paragraphs. OpenAI's Structured Outputs writes keys in the order your schema lists them.</li>
+        <li><strong>Some strings shouldn't render half-written.</strong> The registry lookup protects component names. For URLs and enum values, check against what's allowed before you use them, or drop <code>emitPartialStrings</code> to receive strings only once they're complete.</li>
       </ul>
-      <p>And one verb that connects them: <code>.pipeThrough()</code> for transforms, <code>.pipeTo()</code> for a final sink.</p>
-      <div class="code-preview">${ex1}</div>
-      <p>That's the whole shape: <strong>source → transform → transform → sink</strong>. Everything in this library is just a nicely-typed source, transform, or collector you can drop into that chain.</p>`)}
+      <h3>Components inside the reply</h3>
+      <p>Other apps let the model write tags straight into its answer, like <code>&lt;weather city="Lisbon" /&gt;</code>, so prose and components arrive in one stream. <code>parseXML</code> reads the reply as a fragment and hands you text and elements in the order they appear.</p>
+      <div class="code-preview">${inlineTags}</div>
+      <p>The <code>weather</code> tag is split across the first two chunks and still arrives as one event. Attributes come together once the tag closes, so a component never mounts with half an attribute. If a tag's body is data, such as a chart's JSON, list it in <code>foreignTags</code> and its body comes through as text instead of being parsed as markup.</p>`)}
 
-    ${guideSection("pull", "Pull, not push (a.k.a. backpressure)", `
-      <p>The thing that surprises people: Web Streams are <strong>pull-based</strong>. A source doesn't fire data at you as fast as it can. The consumer asks for the next chunk when it's ready, and that "I'm ready" signal travels back up the whole pipeline.</p>
-      <p>This is <strong>backpressure</strong>, and you get it for free. If your slow database write can only keep up with 100 rows/sec, the fetch at the top of the pipe automatically slows down to match. No manual buffering, no unbounded memory growth, no <code>drain</code> events to babysit.</p>
-      <div class="callout">
-        If you've ever written code that loaded a 2&nbsp;GB file into an array and watched the process OOM, backpressure is the thing you were missing.
-      </div>`)}
+    ${guideSection("messy-output", "Models don't send clean JSON", `
+      <p>Models wrap JSON in prose and Markdown fences. They leave trailing commas and write comments. Some prompts ask for XML tags instead, and some replies open with a frontmatter header.</p>
+      <p>Each of those has a transform that goes in front of the parser. <code>extractDelimiter</code> streams the body of a fenced block, <code>extractXML</code> pulls out the tags you allow, and <code>extractFrontmatter</code> splits a header from the text after it.</p>
+      <div class="code-preview">${mixed}</div>
+      <p>The parsers also accept what <code>JSON.parse</code> rejects. Comments and trailing commas parse without complaint. Real mistakes become <code>onError</code> events, and parsing continues: <code>{"a":1,,"b":2}</code> reports two errors and still produces <code>{ a: 1, b: 2 }</code>. One stray comma doesn't cost you the whole reply.</p>`)}
+
+    ${guideSection("web-streams", "Why Web Streams", `
+      <p>You could build all of this on callbacks or async generators. We built on the <a href="https://developer.mozilla.org/en-US/docs/Web/API/Streams_API" target="_blank" rel="noopener">Web Streams API</a> because model output already arrives as one. <code>fetch</code> returns a <code>ReadableStream</code>, and the same code runs in browsers, Node, Deno, Bun, and Cloudflare Workers with no polyfill.</p>
+      <div class="code-preview">${fetchExample}</div>
+      <p>There are three types. A <code>ReadableStream</code> produces values, a <code>WritableStream</code> consumes them, and a <code>TransformStream</code> sits between and turns one into the other. You connect them with <code>pipeThrough</code> and end the chain with <code>pipeTo</code>, a collector, or a <code>for await</code> loop. Most functions in this library return a <code>TransformStream</code>.</p>
+      <p>A chain built this way gets two things for free. The first is backpressure. Each stage asks for the next value only when it's ready, so if your UI renders more slowly than tokens arrive, reading slows down instead of buffering without limit. The second is cancellation. When the user clicks Stop and you cancel the stream you're reading, the cancel travels back up to <code>fetch</code>, which closes the connection, and the server can stop generating.</p>`)}
 
     ${guideSection("chain", "Keep one chain", `
-      <p>Backpressure, cancellation, and errors travel through <code>pipeThrough</code> and <code>pipeTo</code>. Keep those links unbroken from the source to the thing doing the observable work.</p>
-      <p>If an API hands you a <code>ReadableStream</code>, transform it directly. Re-wrapping it in <code>new ReadableStream()</code>, driving it with a detached writer, or collecting and re-emitting it replaces the platform's plumbing with a queue you now have to manage.</p>
+      <p>Backpressure and cancellation only work while the chain is unbroken. Read a stream by hand and write the values into a new one, and you've taken the job over yourself. Usually something gets dropped: an error that never reaches the UI, or a request that keeps running after the user leaves.</p>
       <div class="callout">
-        <strong>The practical rule:</strong> if you have a stream, pipe it; if you are creating the original source, make a <code>ReadableStream</code>; if you are at the terminal edge, consume it.
+        Pipe the streams you're given. Create a <code>ReadableStream</code> only when you are the original source. Read values yourself only at the end, where they leave for the screen, a file, or a socket.
       </div>
-      <p>The <a href="skill.html">agent skill</a> turns this model into concrete review rules for production pipelines, side branches, incremental parsers, and LLM output.</p>`)}
+      <p>The <a href="skill.html">agent skill</a> turns this into rules a coding agent can follow and check its own work against.</p>`)}
 
-    ${guideSection("mental-model", "A mental model: arrays you can't see all at once", `
-      <p>The most useful trick is to picture a stream as an <strong>array stretched out across time</strong>. You can't index into it or call <code>.length</code> — you only ever see one element at the "now" line — but the operations you already know still apply:</p>
-      <ul>
-        <li><code>map</code> transforms each value as it passes.</li>
-        <li><code>filter</code> drops values that don't match.</li>
-        <li><code>reduce</code> / <code>scan</code> fold values into an accumulator.</li>
-        <li><code>take</code> / <code>drop</code> slice by position.</li>
-      </ul>
-      <p>That's why the marble diagrams in the <a href="index.html">API reference</a> are worth a look: each one shows values flowing left-to-right along a timeline, so you can <em>see</em> what a transform does instead of decoding a type signature.</p>`)}
+    ${guideSection("mental-model", "Think of a stream as an array spread over time", `
+      <p>You can't index a stream or ask for its length, because most of it hasn't arrived. Everything else you do with arrays still works, one element at a time.</p>
+      <div class="code-preview">${arrays}</div>
+      <p>The <a href="api.html">API reference</a> draws each function as a marble diagram, values moving left to right along a timeline, which is often faster to read than the type signature.</p>`)}
 
-    ${guideSection("pipeline", "Your first pipeline", `
-      <p>Here's the quick-start, annotated. <code>arrayStream</code> turns a plain array into a source, the transforms run in order, and <code>collect</code> drains everything back into an array at the end.</p>
-      <div class="code-preview">${ex2}</div>
-      <p>The streaming parsers are where this gets genuinely useful. Feed in text as it arrives and get structured events out immediately — ideal for LLM token streams:</p>
-      <div class="code-preview">${ex3}</div>`)}
-
-    ${guideSection("when-not", "When not to use streams", `
-      <p>Streams are a tool, not a religion. If your data is small and already in memory, a plain array and <code>Array.prototype.map</code> is simpler and faster to read. Reach for streams when at least one of these is true:</p>
-      <ul>
-        <li>The data is large enough that holding it all in memory is a problem.</li>
-        <li>The data arrives over time and you want to act on early chunks.</li>
-        <li>You need backpressure between a fast producer and a slow consumer.</li>
-      </ul>`)}
-
-    ${guideSection("next", "Where this library fits", `
-      <p>The Web Streams API gives you the primitives; it does <em>not</em> give you <code>map</code>, <code>filter</code>, <code>merge</code>, or a tolerant streaming JSON/XML parser. That's the gap <code>@withremyinc/stream</code> fills: small, composable, well-typed helpers that snap onto the standard <code>pipeThrough</code>/<code>pipeTo</code> chain.</p>
-      <p>Ready to build something? Head to the <a href="index.html">API reference</a> — every helper has a marble diagram and a runnable example. Working with an AI agent? The <a href="skill.html">agent skill</a> teaches it to use these correctly.</p>`)}`;
+    ${guideSection("when-not", "When to skip streams", `
+      <p>If the data is small and you already have all of it, use an array. Streams add moving parts, and they're worth it when users should see output before it's finished, when the data won't fit in memory, or when a fast producer feeds a slow consumer.</p>`)}`;
 }
 
 function renderSkillBody() {
@@ -2215,11 +2404,12 @@ function renderSkillBody() {
     "https://github.com/withremyinc/stream/blob/main/skills/thinking-in-streams";
 
   return `
-    <header class="hero-header">
-      <h1 class="hero-title">Thinking in Streams skill</h1>
-      <p class="hero-subtitle">Drop-in instructions that teach coding agents to build Web Streams pipelines without losing backpressure, cancellation, or errors.</p>
-    </header>
-    ${renderTocCard("skill")}
+    ${renderHero({
+      eyebrow: "Agent skill",
+      title: "Thinking in Streams skill",
+      subtitle: "Drop-in instructions that teach coding agents to build Web Streams pipelines without losing backpressure, cancellation, or errors.",
+    })}
+    ${renderPageCards("skill")}
 
     ${guideSection("install", "Install", `
       <p class="lead">Add the skill to any coding agent supported by the open <a href="https://skills.sh/docs/cli" target="_blank" rel="noopener">skills CLI</a>.</p>
@@ -2253,14 +2443,15 @@ function renderSkillBody() {
   `;
 }
 
-// ─── index.html (API reference) ─────────────────────────────────────────────
+// ─── api.html (API reference) ───────────────────────────────────────────────
 
-const indexBody = `
-    <header class="hero-header">
-      <h1 class="hero-title">@withremyinc/<wbr>stream</h1>
-      <p class="hero-subtitle">Composable Web Streams utilities with streaming JSON and XML parsing.</p>
-    </header>
-    ${renderTocCard("api")}
+const apiBody = `
+    ${renderHero({
+      eyebrow: "API reference",
+      title: "@withremyinc/<wbr>stream",
+      subtitle: "Composable Web Streams utilities with streaming JSON and XML parsing.",
+    })}
+    ${renderPageCards("api")}
     ${categories.map(renderCategory).join("\n")}
     <section class="api-section" id="cat-types">
       <div class="section-header">
@@ -2270,37 +2461,86 @@ const indexBody = `
       ${renderTypes()}
     </section>`;
 
-const indexHtml = pageShell({
-  title: "@withremyinc/stream",
-  navHtml: renderSidebar({ active: "api", groupsHtml: renderApiNavGroups(categories) }),
-  bodyHtml: indexBody,
+const DESCRIPTION = "Composable Web Streams utilities with streaming JSON and XML parsing.";
+
+function page({ title, description = DESCRIPTION, headHtml, active, sectionsHtml, bodyHtml }) {
+  return pageShell({
+    title,
+    description,
+    headHtml,
+    headerHtml: renderHeader(),
+    sidebarHtml: renderSidebar({ active, sectionsHtml }),
+    bodyHtml,
+    footerHtml: renderFooter(),
+  });
+}
+
+const apiHtml = page({
+  title: "API reference — @withremyinc/stream",
+  active: "api",
+  sectionsHtml: renderApiNavGroups(categories),
+  bodyHtml: apiBody,
 });
 
-// ─── streams.html (guide) ───────────────────────────────────────────────────
+// ─── index.html (guide) ─────────────────────────────────────────────────────
 
-const guideHtml = pageShell({
+// The API reference used to live at index.html; send its old anchors there.
+const apiAnchors = [
+  ...categories.flatMap((cat) => [`cat-${cat.id}`, ...cat.apis.map((api) => api.name)]),
+  "cat-types",
+  ...typeDefinitions.map((t) => `type-${t.name}`),
+];
+const legacyApiRedirect = `
+  <script>
+    (function () {
+      var ids = ${JSON.stringify(apiAnchors)};
+      var id = decodeURIComponent(location.hash.slice(1));
+      if (id && ids.indexOf(id) !== -1) location.replace("api.html" + location.hash);
+    })();
+  </script>`;
+
+const guideHtml = page({
   title: "Thinking in Streams — @withremyinc/stream",
-  navHtml: renderSidebar({ active: "guide", groupsHtml: renderGuideNavGroups() }),
+  description: "How to show a model's output, from text to tool calls to generative UI, while it's still being written.",
+  headHtml: legacyApiRedirect,
+  active: "guide",
+  sectionsHtml: renderGuideNavGroups(),
   bodyHtml: renderGuideBody(),
 });
 
 // ─── skill.html (agent skill overview) ──────────────────────────────────────
 
-const skillHtml = pageShell({
+const skillHtml = page({
   title: "Thinking in Streams skill — @withremyinc/stream",
-  navHtml: renderSidebar({
-    active: "skill",
-    groupsHtml: renderSkillNavGroups(),
-  }),
+  description: "Agent skill that teaches coding agents to build Web Streams pipelines without losing backpressure, cancellation, or errors.",
+  active: "skill",
+  sectionsHtml: renderSkillNavGroups(),
   bodyHtml: renderSkillBody(),
 });
+
+// The guide used to live at streams.html.
+const streamsRedirectHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Thinking in Streams — @withremyinc/stream</title>
+  <link rel="canonical" href="index.html"/>
+  <meta http-equiv="refresh" content="0; url=index.html"/>
+  <script>location.replace("index.html" + location.hash);</script>
+</head>
+<body>
+  <p>Moved to <a href="index.html">index.html</a>.</p>
+</body>
+</html>
+`;
 
 function writeHtml(path, html) {
   writeFileSync(path, html.replace(/[ \t]+$/gm, ""));
 }
 
 mkdirSync("docs", { recursive: true });
-writeHtml("docs/index.html", indexHtml);
-writeHtml("docs/streams.html", guideHtml);
+writeHtml("docs/index.html", guideHtml);
+writeHtml("docs/api.html", apiHtml);
 writeHtml("docs/skill.html", skillHtml);
-console.log("✅ docs/index.html, docs/streams.html, docs/skill.html generated");
+writeHtml("docs/streams.html", streamsRedirectHtml);
+console.log("✅ docs/index.html, docs/api.html, docs/skill.html, docs/streams.html generated");

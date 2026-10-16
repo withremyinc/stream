@@ -4,318 +4,442 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>Thinking in Streams skill — @withremyinc/stream</title>
+  <meta name="description" content="Agent skill that teaches coding agents to build Web Streams pipelines without losing backpressure, cancellation, or errors."/>
+  <meta name="theme-color" content="#FAF7EF"/>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2038.38%2038.24%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%3E%3Crect%20width%3D%2238.38%22%20height%3D%2238.24%22%20rx%3D%225.5%22%20fill%3D%22%23FFBA09%22%2F%3E%3Cg%20transform%3D%22translate(8.497%207.596)%22%3E%3Cpath%20d%3D%22M%203.515%207.056%20C%205.456%207.056%207.029%205.476%207.029%203.528%20C%207.029%201.579%205.457%200%203.515%200%20C%201.573%200%200%201.581%200%203.528%20C%200%205.474%201.573%207.056%203.515%207.056%20Z%22%20fill%3D%22%23FFBA09%22%20transform%3D%22translate(11.751%204.576)%22%2F%3E%3Cpath%20d%3D%22M%2015.882%2015.666%20C%2016.767%2015.376%2017.584%2014.933%2018.303%2014.37%20C%2020.277%2012.826%2021.512%2010.368%2021.376%207.624%20C%2021.287%205.823%2020.598%204.195%2019.513%202.91%20C%2018.007%201.124%2015.742%200%2013.26%200%20L%2012.648%200%20C%208.211%200%204.371%203.109%203.416%207.477%20C%202.432%2011.988%201.148%2017.765%200.012%2022.533%20C%20-0.05%2022.792%200.144%2023.041%200.408%2023.041%20L%208.385%2023.041%20C%208.58%2023.041%208.748%2022.902%208.785%2022.707%20C%209.203%2020.531%209.854%2016.695%209.854%2016.695%20L%2010.978%2016.695%20L%2010.052%2022.569%20C%2010.012%2022.819%2010.203%2023.045%2010.454%2023.045%20L%2019.484%2023.045%20C%2019.8%2023.045%2019.995%2022.699%2019.834%2022.424%20L%2015.881%2015.667%20Z%20M%2015.265%2011.633%20C%2013.324%2011.633%2011.75%2010.052%2011.75%208.104%20C%2011.75%206.156%2013.323%204.576%2015.265%204.576%20C%2017.207%204.576%2018.78%206.157%2018.78%208.104%20C%2018.78%2010.051%2017.207%2011.633%2015.265%2011.633%20Z%22%20fill%3D%22%231E1B1C%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"/>
+  <link rel="preload" href="https://framerusercontent.com/assets/4iibP246sPU3mcvtpO8KpHL1c.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="preload" href="https://framerusercontent.com/assets/cibcmen4o8rmcAW2zTRPJxoajh8.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="preload" href="https://framerusercontent.com/assets/2hK7zlrlUGrVRHfZunhr2KedIrU.woff2" as="font" type="font/woff2" crossorigin/>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap');
     @font-face {
-      font-family: "Rodger Bold";
-      src: url("https://framerusercontent.com/assets/WTgH0Lz1557m7kIAoJZYg7NHUcY.woff2") format("woff2");
-      font-display: swap;
+      font-family: "Polymath Text";
+      src: url("https://framerusercontent.com/assets/4iibP246sPU3mcvtpO8KpHL1c.woff2") format("woff2");
+      font-weight: 400;
       font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Polymath Text";
+      src: url("https://framerusercontent.com/assets/cz80tLzRnT8qKjXt9XhilszfnQ.woff2") format("woff2");
+      font-weight: 400;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Polymath Text";
+      src: url("https://framerusercontent.com/assets/yEeBNhXPFbiz8Gq2wRkhc7UeY.woff2") format("woff2");
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Polymath Text";
+      src: url("https://framerusercontent.com/assets/cibcmen4o8rmcAW2zTRPJxoajh8.woff2") format("woff2");
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Polymath Text";
+      src: url("https://framerusercontent.com/assets/RlvbizMGDfU4xGoUH5AijgNQXk.woff2") format("woff2");
       font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "ABC Solar Display";
+      src: url("https://framerusercontent.com/assets/2hK7zlrlUGrVRHfZunhr2KedIrU.woff2") format("woff2");
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "ABC Solar Display";
+      src: url("https://framerusercontent.com/assets/xr04h6QUOqeuLpKz0sTOegpujhQ.woff2") format("woff2");
+      font-weight: 800;
+      font-style: normal;
+      font-display: swap;
+    }
+    /* Metric-matched fallbacks so the swap does not shift layout. */
+    @font-face {
+      font-family: "Polymath Text Fallback";
+      src: local("Arial");
+      ascent-override: 96.42%;
+      descent-override: 28.12%;
+      line-gap-override: 0%;
+      size-adjust: 99.56%;
+    }
+    @font-face {
+      font-family: "ABC Solar Display Fallback";
+      src: local("Arial");
+      ascent-override: 92.29%;
+      descent-override: 25%;
+      line-gap-override: 0%;
+      size-adjust: 104.02%;
     }
 
     :root {
-      /* Brand palette — withremy.com */
-      --ink: #302127;
-      --cream: #feedc9;
-      --cream-soft: #fdf7ec;
-      --yellow: #fcb827;
-      --yellow-bright: #ffe24d;
-      --orange: #f37d39;
-      --blue: #4c93af;
-      --cyan-bg: #d7f1f7;
-      --line-strong: #e6ded2;
-
-      /* Semantic tokens (names reused throughout) */
-      --bg-color: #ffffff;
-      --text-primary: #302127;
-      --text-secondary: #635a5d;
-      --text-muted: #978f92;
-      --hover-bg: #fbf3e0;
-      --border-color: #efe9df;
-      --sidebar-w: 264px;
-      --font-stack: "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", helvetica, arial, sans-serif;
-      --font-display: "Rodger Bold", "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", helvetica, arial, sans-serif;
-      --mono: Menlo, Consolas, Monaco, "Adwaita Mono", "Liberation Mono", "Lucida Console", monospace;
+      /* Remy atomic kit: off-white is the ground, white is a surface on it. */
+      --ground: #faf7ef;
+      --surface: #ffffff;
+      --sunken: rgb(30 27 28 / 4%);
+      --ink: #1e1b1c;
+      --ink-tint-1: #464443;
+      --ink-tint-2: #74706d;
+      --text: rgb(30 27 28 / 82%);
+      --muted: rgb(30 27 28 / 56%);
+      --border: rgb(30 27 28 / 10%);
+      --border-strong: rgb(30 27 28 / 18%);
+      --yellow: #ffba09;
+      --yellow-25: #fffaee;
+      --yellow-50: #fff3d4;
+      --yellow-100: #ffe39d;
+      --yellow-700: #8f6600;
+      --paper: #fffaf2;
+      --shadow-rest: 0 0 0 1px rgb(30 27 28 / 8%), 0 1px 2px rgb(30 27 28 / 8%);
+      --shadow-pressed: 0 0 0 1px rgb(30 27 28 / 10%), inset 0 1px 2px rgb(30 27 28 / 8%);
+      --sidebar-w: 232px;
+      --display: "ABC Solar Display", "ABC Solar Display Fallback", sans-serif;
+      --body: "Polymath Text", "Polymath Text Fallback", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
-    html { scroll-behavior: smooth; scroll-padding-top: 24px; }
-
+    *, *::before, *::after { box-sizing: border-box; }
+    * { margin: 0; padding: 0; }
+    html {
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+      scroll-padding-top: 24px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
     body {
-      font-family: var(--font-stack);
-      background-color: var(--bg-color);
-      color: var(--text-primary);
-      line-height: 1.55;
-      font-size: 15px;
+      background: var(--ground);
+      color: var(--text);
+      font-family: var(--body);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: var(--yellow-100); color: var(--ink); }
+    a:focus-visible,
+    button:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* Header */
+    .site-header { border-bottom: 1px solid var(--border); }
+    .site-header__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 72px;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .logo__mark { display: inline-flex; width: 34px; height: 34px; flex: none; }
+    .logo__mark svg { width: 100%; height: 100%; }
+    .logo__wordmark {
+      font-family: var(--display);
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1;
       letter-spacing: -0.01em;
+    }
+    .logo__version {
+      align-self: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--sunken);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    .header-links { display: flex; gap: 10px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow-rest);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: box-shadow 160ms ease, background-color 160ms ease;
+    }
+    .button:hover { box-shadow: var(--shadow-pressed); background: var(--paper); }
+
+    /* Layout */
+    .docs-body {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 72px;
     }
 
     /* Sidebar */
-    .sidebar {
-      position: fixed;
-      top: 0; left: 0;
-      width: var(--sidebar-w);
-      height: 100vh;
+    .sidebar__nav {
+      position: sticky;
+      top: 0;
+      max-height: 100vh;
+      padding: 48px 4px 48px 0;
       overflow-y: auto;
-      border-right: 1px solid var(--border-color);
-      background: var(--cream-soft);
-      padding: 28px 20px;
-      z-index: 100;
-    }
-    .sidebar-header {
-      margin-bottom: 20px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--line-strong);
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      text-decoration: none;
-    }
-    .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--yellow);
-      border: 1px solid var(--ink);
-      box-shadow: 0 2px 0 var(--ink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex: none;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-    .brand:hover .brand-mark {
-      transform: translateY(-1px);
-      box-shadow: 0 3px 0 var(--ink);
-    }
-    .brand-text { display: flex; flex-direction: column; line-height: 1; }
-    .brand-name {
-      font-family: var(--font-display);
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: var(--ink);
-    }
-    .brand-scope {
-      font-family: var(--font-stack);
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-    .sidebar-tagline {
-      font-family: var(--font-stack);
-      font-size: 12.5px;
-      font-weight: 400;
-      color: var(--text-muted);
-      margin-top: 16px;
+      overscroll-behavior: contain;
+      font-size: 14px;
       line-height: 1.45;
-      letter-spacing: 0;
     }
-    .sidebar-links {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 22px;
-    }
-    .sidebar-links a {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+    .sidebar__label {
+      display: block;
+      margin: 0 0 10px;
+      color: var(--muted);
       font-size: 12px;
       font-weight: 600;
-      color: var(--ink);
-      text-decoration: none;
-      padding: 6px 12px;
-      border-radius: 100px;
-      background: #fff;
-      border: 1px solid var(--line-strong);
-      box-shadow: 0 2px 0 var(--line-strong);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s;
-    }
-    .sidebar-links a:hover {
-      background: var(--yellow);
-      border-color: var(--ink);
-      box-shadow: 0 2px 0 var(--ink);
-      transform: translateY(-1px);
-    }
-
-    .nav-group { margin-bottom: 16px; }
-    .nav-group-title {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--text-muted);
-      padding: 4px 10px;
       text-decoration: none;
-      transition: color 0.15s;
     }
-    .nav-group-title:hover { color: var(--orange); }
-    .nav-group ul { list-style: none; }
-    .nav-group li a {
+    .sidebar__pages,
+    .sidebar__list {
+      list-style: none;
+    }
+    .sidebar__pages { margin-bottom: 32px; }
+    .sidebar__pages li + li,
+    .sidebar__list li + li { margin-top: 2px; }
+    .sidebar__page-link,
+    .sidebar__link {
       display: block;
-      padding: 4px 10px 4px 16px;
-      font-size: 14px;
-      font-family: var(--font-stack);
-      color: var(--text-secondary);
+      padding: 5px 12px;
+      border-left: 2px solid transparent;
+      color: var(--muted);
       text-decoration: none;
-      border-radius: 8px;
-      transition: all 0.12s;
+      transition: color 120ms ease, border-color 120ms ease;
     }
-    .nav-group li a:hover {
-      background: #fff;
+    .sidebar__page-link:hover,
+    .sidebar__link:hover { color: var(--ink); }
+    .sidebar__page-link[aria-current="page"] {
+      border-left-color: var(--yellow);
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .sidebar__list { border-left: 1px solid var(--border); }
+    .sidebar__link { margin-left: -1px; }
+    .sidebar__link[aria-current="location"] {
+      border-left-color: var(--ink);
       color: var(--ink);
     }
+    .sidebar__group + .sidebar__group { margin-top: 20px; }
+    .sidebar__group-title {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .sidebar__group-title:hover,
+    .sidebar__group-title[aria-current="location"] { color: var(--yellow-700); }
+    .sidebar__sections > summary {
+      list-style: none;
+      cursor: default;
+    }
+    .sidebar__sections > summary::-webkit-details-marker { display: none; }
 
     /* Main */
-    .main {
-      margin-left: var(--sidebar-w);
+    .docs-main {
+      min-width: 0;
       max-width: 760px;
-      padding: 56px 48px 96px;
+      padding: 56px 0 120px;
+      overflow-wrap: break-word;
     }
 
     /* Hero */
-    .hero-header {
-      margin-bottom: 44px;
-      padding: 0;
-      background: none;
-      border: none;
-      border-radius: 0;
-      box-shadow: none;
+    .hero { margin-bottom: 40px; }
+    .eyebrow {
+      margin-bottom: 14px;
+      color: var(--yellow-700);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
     }
-    h1.hero-title {
-      font-family: var(--font-display);
-      font-size: 44px;
-      font-weight: 700;
-      letter-spacing: -1.5px;
-      line-height: 1.05;
+    .hero-title {
+      margin-bottom: 16px;
       color: var(--ink);
-      margin-bottom: 12px;
+      font-family: var(--display);
+      font-size: 52px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.05;
     }
-    p.hero-subtitle {
-      font-size: 17px;
-      color: var(--text-secondary);
-      max-width: 52ch;
-      line-height: 1.45;
+    .hero-subtitle {
+      max-width: 54ch;
+      color: var(--ink-tint-2);
+      font-size: 20px;
+      letter-spacing: -0.01em;
+      line-height: 1.4;
     }
 
-    /* Section headers */
-    .api-section { margin-bottom: 12px; }
-    .section-header {
-      margin: 8px 0 4px;
-      padding-bottom: 12px;
+    /* Page cards under the hero */
+    .page-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 72px;
     }
-    .section-title {
-      font-family: var(--font-display);
-      font-size: 28px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-      line-height: 1.1;
+    .page-card {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 16px 18px 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+    a.page-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 4px 8px -2px rgb(30 27 28 / 8%);
+    }
+    .page-card[aria-current="page"] {
+      border-color: var(--yellow-100);
+      background: var(--yellow-25);
+    }
+    .page-card__title {
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 600;
     }
-    .section-title::after {
-      content: "";
-      flex: 1;
-      height: 3px;
-      border-radius: 100px;
+    .page-card__arrow {
+      color: var(--muted);
+      transition: transform 160ms ease, color 160ms ease;
+    }
+    a.page-card:hover .page-card__arrow { color: var(--ink); transform: translateX(2px); }
+    .page-card__current {
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
       background: var(--yellow);
-      opacity: 0.5;
+      box-shadow: 0 0 0 3px var(--yellow-100);
+    }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .page-card__desc { font-size: 14px; line-height: 1.45; color: var(--muted); }
+
+    /* Sections */
+    .api-section + .api-section { margin-top: 72px; }
+    .section-header { margin-bottom: 8px; }
+    .section-title {
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: 34px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
     }
     .section-subtitle {
-      font-size: 14px;
-      color: var(--text-muted);
       margin-top: 6px;
+      color: var(--muted);
+      font-size: 16px;
     }
-
 
     /* API items */
-    details { outline: none; }
-    summary { list-style: none; outline: none; }
-    summary::-webkit-details-marker { display: none; }
-    .api-item {
-      padding: 30px 0;
-      border-bottom: 1px solid var(--border-color);
-    }
-    .api-item:last-child { border-bottom: none; }
+    .api-item { padding: 36px 0; }
+    .api-item + .api-item { border-top: 1px solid var(--border); }
     .api-name {
-      font-size: 19px;
-      font-weight: 700;
-      font-family: var(--font-stack);
-      letter-spacing: -0.02em;
+      margin-bottom: 8px;
       color: var(--ink);
-      margin: 0 0 10px 0;
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
     }
-    .api-name a {
-      color: inherit;
-      text-decoration: none;
-    }
+    .api-name a { color: inherit; text-decoration: none; }
     .api-name a::after {
-      content: ' #';
-      color: var(--orange);
+      content: " #";
+      color: var(--yellow-700);
       opacity: 0;
-      transition: opacity 0.15s;
-      font-weight: 700;
+      transition: opacity 120ms ease;
     }
-    .api-name:hover a::after {
-      opacity: 1;
-    }
+    .api-name:hover a::after { opacity: 1; }
     .api-description {
-      font-size: 14px;
-      color: var(--text-secondary);
-      line-height: 1.5;
-      margin-bottom: 10px;
+      margin-bottom: 14px;
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.55;
     }
-    .api-description code {
+    .api-description code,
+    .prose :not(pre) > code {
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgb(30 27 28 / 6%);
+      color: var(--ink);
       font-family: var(--mono);
-      font-size: 0.9em;
-      color: var(--text-primary);
-      background: var(--hover-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 4px;
-      padding: 1px 4px;
+      font-size: 0.86em;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
     }
     .api-signature {
-      padding: 0;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--sunken);
       overflow-x: auto;
     }
-    .api-signature pre.shiki {
-      margin: 0;
-      padding: 0;
-      background: none !important;
-    }
+    .api-signature pre.shiki { background: none !important; }
     .api-signature code {
-      font-size: 12px;
       font-family: var(--mono);
-      color: var(--text-muted) !important;
-      white-space: pre;
+      font-size: 12.5px;
       line-height: 1.5;
+      white-space: pre;
     }
-    .api-signature .line span {
-      color: var(--text-muted) !important;
-    }
+    .api-signature .line span { color: var(--ink-tint-1) !important; }
 
     /* Type cross-reference links inside signatures + type definitions */
     a.type-link {
       color: inherit;
-      text-decoration: none;
-      border-bottom: 1px dashed var(--orange);
-      transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-decoration-color: rgb(30 27 28 / 40%);
+      text-underline-offset: 3px;
+      transition: text-decoration-color 120ms ease, background-color 120ms ease;
     }
     a.type-link:hover {
-      border-bottom-color: var(--orange);
-      color: var(--orange) !important;
-      background: rgba(243, 125, 57, 0.08);
-    }
-    .api-signature a.type-link:hover {
-      color: var(--orange) !important;
+      text-decoration-style: solid;
+      text-decoration-color: var(--yellow);
+      background: var(--yellow-50);
     }
 
     /* Type preview popover (Wikipedia-style) */
@@ -324,22 +448,19 @@
       z-index: 1000;
       max-width: 480px;
       min-width: 280px;
-      background: var(--bg-color);
-      border: 1px solid var(--line-strong);
-      border-radius: 12px;
-      box-shadow:
-        0 1px 2px rgba(48, 33, 39, 0.05),
-        0 10px 28px rgba(48, 33, 39, 0.12);
       padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow:
+        0 12px 16px -4px rgb(30 27 28 / 10%),
+        0 4px 6px -2px rgb(30 27 28 / 5%);
       pointer-events: auto;
       opacity: 0;
       transform: translateY(-2px);
-      transition: opacity 0.12s ease-out, transform 0.12s ease-out;
+      transition: opacity 120ms ease-out, transform 120ms ease-out;
     }
-    .type-preview.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .type-preview.visible { opacity: 1; transform: translateY(0); }
     .type-preview-header {
       display: flex;
       align-items: center;
@@ -348,301 +469,251 @@
       margin-bottom: 8px;
     }
     .type-preview-name {
+      color: var(--ink);
       font-family: var(--mono);
       font-size: 13px;
       font-weight: 600;
-      color: var(--text-primary);
     }
     .type-preview-jump {
-      font-size: 11px;
-      color: var(--text-muted);
-      text-decoration: none;
       padding: 2px 6px;
-      border-radius: 4px;
-      transition: background-color 0.15s, color 0.15s;
-    }
-    .type-preview-jump:hover {
-      background: var(--hover-bg);
-      color: var(--text-primary);
-    }
-    .type-preview pre.shiki {
-      margin: 0;
-      padding: 0;
-      background: none !important;
-      max-height: 320px;
-      overflow: auto;
-    }
-    .type-preview code {
-      font-family: var(--mono);
+      border-radius: 6px;
+      color: var(--muted);
       font-size: 12px;
-      line-height: 1.55;
-      white-space: pre;
+      text-decoration: none;
+      transition: background-color 120ms ease, color 120ms ease;
     }
+    .type-preview-jump:hover { background: var(--sunken); color: var(--ink); }
+    .type-preview .code-preview {
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: none;
+    }
+    .type-preview pre.shiki { max-height: 320px; overflow: auto; }
     @media (max-width: 768px) {
       .type-preview { display: none !important; }
     }
 
-
-    /* Marble + Code combined block */
+    /* Marble + code card */
     .api-visual {
-      border: 1px solid var(--line-strong);
-      border-radius: 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
       overflow: hidden;
-      box-shadow: 0 3px 0 var(--border-color);
     }
-    .api-visual .marble-diagram {
-      background: var(--cream-soft);
-      padding: 18px 12px;
-      border-bottom: 1px solid var(--line-strong);
+    .marble-diagram {
       display: flex;
       justify-content: center;
+      padding: 20px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--paper);
     }
-    .api-visual .code-preview {
-      padding: 14px 16px;
-      border-radius: 0;
-    }
-    .marble-svg {
-      width: 100%;
-      max-width: 520px;
-      height: auto;
-    }
+    .marble-svg { width: 100%; max-width: 520px; height: auto; }
 
-    /* Code Preview */
+    /* Code */
     .code-preview {
-      padding: 14px 16px;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
       overflow-x: auto;
-      border: 1px solid var(--line-strong);
-      border-radius: 12px;
-      background: var(--cream-soft);
     }
-    .api-visual .code-preview {
-      border: none;
-      border-radius: 0;
-      background: #fff;
-    }
-    .code-preview pre.shiki {
-      margin: 0;
-      padding: 0;
-      background: none !important;
-    }
+    .api-visual .code-preview { border: none; border-radius: 0; }
+    .code-preview pre.shiki { background: none !important; }
     .code-preview code {
       font-family: var(--mono);
-      font-size: 12px;
+      font-size: 13px;
       line-height: 1.6;
       white-space: pre;
     }
 
-    /* Active page in sidebar */
-    .nav-group li a.is-active {
-      background: var(--cream);
-      color: var(--ink);
-      font-weight: 600;
-    }
-
-    /* TOC card under the hero */
-    .toc-card {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin: 0 0 52px;
-      padding: 14px;
-      border: 1px solid var(--line-strong);
-      border-radius: 16px;
-      background: var(--cream-soft);
-    }
-    .toc-card-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      padding: 4px 8px 8px;
-    }
-    .toc-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      text-decoration: none;
-      border: 1px solid transparent;
-      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
-    }
-    .toc-item:hover {
-      background: #fff;
-      border-color: var(--line-strong);
-      transform: translateX(2px);
-    }
-    .toc-item.is-here { cursor: default; }
-    .toc-item.is-here:hover { background: transparent; border-color: transparent; transform: none; }
-    .toc-item-text { display: flex; flex-direction: column; gap: 2px; flex: 1; }
-    .toc-item-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--ink);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .toc-here-tag {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      color: var(--ink);
-      background: var(--yellow);
-      padding: 2px 7px;
-      border-radius: 100px;
-    }
-    .toc-item-desc { font-size: 13px; color: var(--text-secondary); }
-    .toc-item-arrow {
-      font-size: 16px;
-      color: var(--text-muted);
-      transition: color 0.12s ease, transform 0.12s ease;
-    }
-    .toc-item:hover .toc-item-arrow { color: var(--orange); transform: translateX(2px); }
-    .toc-item.is-here .toc-item-arrow { display: none; }
-
     /* Guide prose */
-    .guide-hero .hero-title { font-family: var(--font-display); }
-    .prose { max-width: 660px; }
-    .prose p {
-      font-size: 15.5px;
-      line-height: 1.7;
-      color: var(--text-secondary);
-      margin: 0 0 16px;
-    }
-    .prose p.lead {
-      font-size: 18px;
-      line-height: 1.6;
-      color: var(--ink);
-    }
-    .prose ul {
-      margin: 0 0 16px;
-      padding-left: 22px;
-    }
+    .prose p,
     .prose li {
-      font-size: 15.5px;
-      line-height: 1.6;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
+      color: var(--text);
+      font-size: 17px;
+      line-height: 1.7;
     }
-    .prose strong { color: var(--ink); font-weight: 600; }
-    .prose code {
-      font-family: var(--mono);
-      font-size: 0.86em;
-      background: var(--cream-soft);
-      border: 1px solid var(--line-strong);
-      border-radius: 6px;
-      padding: 1px 5px;
+    .prose p { margin: 0 0 18px; }
+    .prose p.lead {
       color: var(--ink);
+      font-size: 19px;
+      line-height: 1.6;
     }
+    .prose ul { margin: 0 0 18px; padding-left: 24px; }
+    .prose h3 {
+      margin: 32px 0 10px;
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .prose li + li { margin-top: 8px; }
+    .prose li::marker { color: var(--ink-tint-2); }
+    .prose strong { color: var(--ink); font-weight: 600; }
     .prose a {
-      color: var(--orange);
-      text-decoration: none;
-      border-bottom: 1px solid rgba(243, 125, 57, 0.35);
-      transition: border-color 0.12s ease;
+      color: var(--ink);
+      text-decoration: underline;
+      text-decoration-color: rgb(30 27 28 / 35%);
+      text-underline-offset: 2px;
+      transition: text-decoration-color 120ms ease;
     }
-    .prose a:hover { border-bottom-color: var(--orange); }
-    .prose .code-preview { margin: 18px 0; }
-    .guide-section .section-header { padding-bottom: 8px; }
+    .prose a:hover { text-decoration-color: currentcolor; }
+    .prose .code-preview { margin: 20px 0 24px; }
+    .guide-section .section-header { margin-bottom: 16px; }
+    .guide-section + .guide-section { margin-top: 56px; }
+    .guide-section .section-title { font-size: 30px; }
 
     /* Callout */
     .callout {
-      background: var(--cream);
-      border: 1px solid var(--line-strong);
-      border-radius: 12px;
-      padding: 16px 18px;
-      margin: 4px 0 18px;
-      font-size: 15px;
-      line-height: 1.6;
+      margin: 4px 0 20px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: var(--yellow-50);
       color: var(--ink);
+      font-size: 17px;
+      line-height: 1.6;
     }
-    .callout strong { color: var(--ink); }
+    .callout strong { font-weight: 600; }
 
-    /* Mobile */
-    @media (max-width: 768px) {
-      .sidebar { display: none; }
-      .main { margin-left: 0; padding: 24px 16px 60px; }
+    /* Footer */
+    .site-footer {
+      padding: 32px 0 48px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .site-footer__inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px 32px;
+    }
+    .site-footer a { color: var(--muted); text-decoration: none; }
+    .site-footer a:hover { color: var(--ink); }
+    .site-footer__links { display: flex; gap: 24px; list-style: none; }
+
+    @media (max-width: 960px) {
+      .container { padding: 0 20px; }
+      .docs-body { display: block; }
+      .sidebar { border-bottom: 1px solid var(--border); }
+      .sidebar__nav {
+        position: static;
+        max-height: none;
+        padding: 20px 0;
+        overflow: visible;
+      }
+      .sidebar__pages {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .sidebar__pages li + li { margin-top: 0; }
+      .sidebar__page-link {
+        padding: 6px 12px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--surface);
+      }
+      .sidebar__page-link[aria-current="page"] {
+        border-color: var(--ink);
+        font-weight: 600;
+      }
+      .sidebar__sections > summary {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        cursor: pointer;
+      }
+      .sidebar__sections > summary::after {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-right: 1.5px solid currentcolor;
+        border-bottom: 1.5px solid currentcolor;
+        transform: translateY(-2px) rotate(45deg);
+        transition: transform 120ms ease;
+      }
+      .sidebar__sections[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+      .sidebar__sections[open] > summary { margin-bottom: 12px; }
+      .docs-main { padding: 36px 0 80px; }
+      .hero-title { font-size: 40px; }
+      .hero-subtitle { font-size: 18px; }
+    }
+
+    @media (max-width: 640px) {
+      .logo__version { display: none; }
+      .button { padding: 0 10px; }
+      .page-cards { grid-template-columns: 1fr; margin-bottom: 56px; }
+      .hero-title { font-size: 34px; }
+      .section-title { font-size: 28px; }
+      .guide-section .section-title { font-size: 25px; }
+      .prose p, .prose li, .callout { font-size: 16px; }
+      .prose p.lead { font-size: 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
     }
   </style>
 </head>
 <body>
-  <nav class="sidebar">
-    <div class="sidebar-header">
-      <a class="brand" href="https://www.npmjs.com/package/@withremyinc/stream" target="_blank" rel="noopener">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 245 244" width="19" height="19" fill="none" stroke="#302127" stroke-width="36" stroke-linecap="round">
-            <path d="M18 142.515C37.1392 126.32 55.0015 108.629 70.3638 88.7807C83.1654 72.2409 97.4587 40.3036 92.552 19.1415C91.5234 14.7056 82.9118 24.3798 80.5 28.0003C67.6628 47.2709 53.0406 87.9162 86.5 93C110.35 96.6237 178.12 25.736 159.699 59.5492C151.436 74.7143 143.083 89.7157 136.697 105.805C130.415 121.634 120.704 149.206 117.405 170.017C114 191.5 120.5 221.5 151.171 225.5C181.663 229.477 211.133 196.674 226.388 173.791"/>
-          </svg>
-        </span>
-        <span class="brand-text">
-          <span class="brand-name">stream</span>
-          <span class="brand-scope">@withremyinc</span>
-        </span>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="logo" href="index.html" aria-label="@withremyinc/stream">
+        <span class="logo__mark"><svg viewBox="0 0 38.38 38.24" aria-hidden="true" focusable="false"><rect width="38.38" height="38.24" rx="5.5" fill="#FFBA09"/><g transform="translate(8.497 7.596)"><path d="M 3.515 7.056 C 5.456 7.056 7.029 5.476 7.029 3.528 C 7.029 1.579 5.457 0 3.515 0 C 1.573 0 0 1.581 0 3.528 C 0 5.474 1.573 7.056 3.515 7.056 Z" fill="#FFBA09" transform="translate(11.751 4.576)"/><path d="M 15.882 15.666 C 16.767 15.376 17.584 14.933 18.303 14.37 C 20.277 12.826 21.512 10.368 21.376 7.624 C 21.287 5.823 20.598 4.195 19.513 2.91 C 18.007 1.124 15.742 0 13.26 0 L 12.648 0 C 8.211 0 4.371 3.109 3.416 7.477 C 2.432 11.988 1.148 17.765 0.012 22.533 C -0.05 22.792 0.144 23.041 0.408 23.041 L 8.385 23.041 C 8.58 23.041 8.748 22.902 8.785 22.707 C 9.203 20.531 9.854 16.695 9.854 16.695 L 10.978 16.695 L 10.052 22.569 C 10.012 22.819 10.203 23.045 10.454 23.045 L 19.484 23.045 C 19.8 23.045 19.995 22.699 19.834 22.424 L 15.881 15.667 Z M 15.265 11.633 C 13.324 11.633 11.75 10.052 11.75 8.104 C 11.75 6.156 13.323 4.576 15.265 4.576 C 17.207 4.576 18.78 6.157 18.78 8.104 C 18.78 10.051 17.207 11.633 15.265 11.633 Z" fill="#1E1B1C"/></g></svg></span>
+        <span class="logo__wordmark" aria-hidden="true">stream</span>
+        <span class="logo__version">v2.0.1</span>
       </a>
-      <p class="sidebar-tagline">Composable Web Streams utilities with streaming JSON &amp; XML parsing.</p>
+      <nav class="header-links" aria-label="Project">
+        <a class="button" href="https://www.npmjs.com/package/@withremyinc/stream" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg>npm</a>
+        <a class="button" href="https://github.com/withremyinc/stream" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a>
+      </nav>
     </div>
-    <div class="sidebar-links">
-      <a href="https://www.npmjs.com/package/@withremyinc/stream" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg>
-        npm
-      </a>
-      <a href="https://github.com/withremyinc/stream" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-        GitHub
-      </a>
-    </div>
-    <div class="sidebar-nav">
-      <div class="nav-group">
-        <span class="nav-group-title">Pages</span>
-        <ul>
-          <li><a href="streams.html">Thinking in Streams</a></li>
-          <li><a href="index.html">API Reference</a></li>
-          <li><a href="skill.html" aria-current="page" class="is-active">Agent Skill</a></li>
+  </header>
+  <div class="docs-body container">
+    <aside class="sidebar">
+      <nav class="sidebar__nav" aria-label="Documentation">
+        <p class="sidebar__label">Docs</p>
+        <ul class="sidebar__pages">
+          <li><a class="sidebar__page-link" href="index.html">Thinking in Streams</a></li>
+          <li><a class="sidebar__page-link" href="api.html">API Reference</a></li>
+          <li><a class="sidebar__page-link" href="skill.html" aria-current="page">Agent Skill</a></li>
         </ul>
-      </div>
-      <div class="nav-group">
-        <span class="nav-group-title">On this page</span>
-        <ul>
-          <li><a href="#install">Install</a></li>
-          <li><a href="#skill-model">What it teaches</a></li>
-          <li><a href="#skill-rules">Core rules</a></li>
-          <li><a href="#skill-references">Included references</a></li>
-          <li><a href="#skill-source">Source of truth</a></li>
-        </ul>
-      </div>
-    </div>
-  </nav>
-  <main class="main">
+        <details class="sidebar__sections" open>
+          <summary class="sidebar__label">On this page</summary>
+          <ul class="sidebar__list">
+            <li><a class="sidebar__link" href="#install">Install</a></li>
+            <li><a class="sidebar__link" href="#skill-model">What it teaches</a></li>
+            <li><a class="sidebar__link" href="#skill-rules">Core rules</a></li>
+            <li><a class="sidebar__link" href="#skill-references">Included references</a></li>
+            <li><a class="sidebar__link" href="#skill-source">Source of truth</a></li>
+          </ul>
+        </details>
+      </nav>
+    </aside>
+    <main class="docs-main">
 
-    <header class="hero-header">
+    <header class="hero">
+      <p class="eyebrow">Agent skill</p>
       <h1 class="hero-title">Thinking in Streams skill</h1>
       <p class="hero-subtitle">Drop-in instructions that teach coding agents to build Web Streams pipelines without losing backpressure, cancellation, or errors.</p>
     </header>
-    <nav class="toc-card" aria-label="Site pages">
-      <span class="toc-card-label">Start here</span>
-      <a class="toc-item" href="streams.html">
-        <span class="toc-item-text">
-          <span class="toc-item-title">Thinking in Streams</span>
-          <span class="toc-item-desc">New to streams? Start with the mental model.</span>
-        </span>
-        <span class="toc-item-arrow" aria-hidden="true">→</span>
+    <nav class="page-cards" aria-label="Site pages">
+      <a class="page-card" href="index.html">
+        <span class="page-card__title">Thinking in Streams<span class="page-card__arrow" aria-hidden="true">→</span></span>
+        <span class="page-card__desc">Why to stream model output, and how to think about streams.</span>
       </a>
-      <a class="toc-item" href="index.html">
-        <span class="toc-item-text">
-          <span class="toc-item-title">API Reference</span>
-          <span class="toc-item-desc">Every helper, with marble diagrams + examples.</span>
-        </span>
-        <span class="toc-item-arrow" aria-hidden="true">→</span>
+      <a class="page-card" href="api.html">
+        <span class="page-card__title">API Reference<span class="page-card__arrow" aria-hidden="true">→</span></span>
+        <span class="page-card__desc">Every function, with a marble diagram and an example.</span>
       </a>
-      <a class="toc-item is-here" href="#" aria-current="page">
-        <span class="toc-item-text">
-          <span class="toc-item-title">Agent Skill <span class="toc-here-tag">you are here</span></span>
-          <span class="toc-item-desc">Drop-in instructions so AI agents get streams right.</span>
-        </span>
-        <span class="toc-item-arrow" aria-hidden="true">→</span>
-      </a>
+      <div class="page-card" aria-current="page">
+        <span class="page-card__title">Agent Skill<span class="page-card__current"><span class="visually-hidden">(current page)</span></span></span>
+        <span class="page-card__desc">Rules that teach coding agents to write stream pipelines.</span>
+      </div>
     </nav>
 
 
@@ -652,7 +723,7 @@
       </div>
       <div class="prose">
       <p class="lead">Add the skill to any coding agent supported by the open <a href="https://skills.sh/docs/cli" target="_blank" rel="noopener">skills CLI</a>.</p>
-      <div class="code-preview"><pre class="shiki github-light" style="background-color:#fff;color:#24292e" tabindex="0"><code><span class="line"><span style="color:#6F42C1">npx</span><span style="color:#032F62"> skills</span><span style="color:#032F62"> add</span><span style="color:#032F62"> withremyinc/stream</span></span></code></pre></div>
+      <div class="code-preview"><pre class="shiki remy-light" style="background-color:#ffffff;color:#1e1b1c" tabindex="0"><code><span class="line"><span style="color:#8F6600">npx</span><span style="color:#1E1B1C"> skills</span><span style="color:#1E1B1C"> add</span><span style="color:#1E1B1C"> withremyinc/stream</span></span></code></pre></div>
       <p>The CLI discovers <code>thinking-in-streams</code> in this repository and configures it for your agent. The skill then activates for streaming implementations and reviews.</p></div>
     </section>
 
@@ -705,7 +776,18 @@
       <p><a href="https://github.com/withremyinc/stream/tree/main/skills/thinking-in-streams" target="_blank" rel="noopener">Browse the complete skill on GitHub →</a></p></div>
     </section>
 
-  </main>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>MIT License · Built by <a href="https://www.withremy.com" target="_blank" rel="noopener">Remy</a></span>
+      <ul class="site-footer__links">
+        <li><a href="https://www.npmjs.com/package/@withremyinc/stream" target="_blank" rel="noopener">npm</a></li>
+        <li><a href="https://github.com/withremyinc/stream" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://github.com/withremyinc/stream/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></li>
+      </ul>
+    </div>
+  </footer>
   <script>
     (function () {
       const SHOW_DELAY = 220;
@@ -852,6 +934,55 @@
           hide();
         }
       });
+    })();
+  </script>
+  <script>
+    (function () {
+      // Sidebar: stays open on desktop, collapses behind its summary on small screens.
+      const details = document.querySelector(".sidebar__sections");
+      const narrow = window.matchMedia("(max-width: 960px)");
+      if (details) {
+        if (narrow.matches) details.open = false;
+        details.querySelector("summary").addEventListener("click", function (e) {
+          if (!narrow.matches) e.preventDefault();
+        });
+      }
+
+      // Highlight the section currently in view.
+      const nav = document.querySelector(".sidebar__nav");
+      const pairs = [];
+      document.querySelectorAll(".sidebar__link, .sidebar__group-title").forEach(function (link) {
+        const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+        if (target) pairs.push([link, target]);
+      });
+      let current = null;
+      let queued = false;
+      function update() {
+        queued = false;
+        let next = null;
+        for (const [link, target] of pairs) {
+          if (target.getBoundingClientRect().top > 120) break;
+          next = link;
+        }
+        if (next === current) return;
+        if (current) current.removeAttribute("aria-current");
+        current = next;
+        if (!current) return;
+        current.setAttribute("aria-current", "location");
+        if (nav && nav.scrollHeight > nav.clientHeight) {
+          const l = current.getBoundingClientRect();
+          const n = nav.getBoundingClientRect();
+          if (l.top < n.top + 48) nav.scrollTop -= n.top + 48 - l.top;
+          else if (l.bottom > n.bottom - 48) nav.scrollTop += l.bottom - (n.bottom - 48);
+        }
+      }
+      window.addEventListener("scroll", function () {
+        if (!queued) {
+          queued = true;
+          requestAnimationFrame(update);
+        }
+      }, { passive: true });
+      update();
     })();
   </script>
 </body>
