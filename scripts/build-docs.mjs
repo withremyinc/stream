@@ -1,5 +1,5 @@
 /**
- * Build script: generates the docs site (guide, API reference, agent skill).
+ * Build script: generates the docs site (API reference, agent skill).
  * Run via: node scripts/build-docs.mjs
  */
 
@@ -27,7 +27,7 @@ const remyLight = {
 
 const highlighter = await createHighlighter({
   themes: [remyLight],
-  langs: ["typescript", "tsx", "bash"],
+  langs: ["typescript", "bash"],
 });
 
 function highlight(code, lang = "typescript") {
@@ -1272,7 +1272,7 @@ const PRELOAD_FONTS = [
   )
   .join("");
 
-function pageShell({ title, description, headHtml = "", headerHtml, sidebarHtml, bodyHtml, footerHtml }) {
+function pageShell({ title, description, headerHtml, sidebarHtml, bodyHtml, footerHtml }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1281,7 +1281,7 @@ function pageShell({ title, description, headHtml = "", headerHtml, sidebarHtml,
   <title>${title}</title>
   <meta name="description" content="${escapeHtml(description)}"/>
   <meta name="theme-color" content="#FAF7EF"/>
-  <link rel="icon" href="${FAVICON_HREF}"/>${PRELOAD_FONTS}${headHtml}
+  <link rel="icon" href="${FAVICON_HREF}"/>${PRELOAD_FONTS}
   <style>${FONT_FACES}
     /* Metric-matched fallbacks so the swap does not shift layout. */
     @font-face {
@@ -1496,7 +1496,7 @@ function pageShell({ title, description, headHtml = "", headerHtml, sidebarHtml,
     }
 
     /* Hero */
-    .hero { margin-bottom: 40px; }
+    .hero { margin-bottom: 56px; }
     .eyebrow {
       margin-bottom: 14px;
       color: var(--yellow-700);
@@ -1521,65 +1521,6 @@ function pageShell({ title, description, headHtml = "", headerHtml, sidebarHtml,
       letter-spacing: -0.01em;
       line-height: 1.4;
     }
-
-    /* Page cards under the hero */
-    .page-cards {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 72px;
-    }
-    .page-card {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding: 16px 18px 18px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: var(--surface);
-      color: var(--text);
-      text-decoration: none;
-      transition: border-color 160ms ease, box-shadow 160ms ease;
-    }
-    a.page-card:hover {
-      border-color: var(--border-strong);
-      box-shadow: 0 4px 8px -2px rgb(30 27 28 / 8%);
-    }
-    .page-card[aria-current="page"] {
-      border-color: var(--yellow-100);
-      background: var(--yellow-25);
-    }
-    .page-card__title {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      color: var(--ink);
-      font-size: 16px;
-      font-weight: 600;
-    }
-    .page-card__arrow {
-      color: var(--muted);
-      transition: transform 160ms ease, color 160ms ease;
-    }
-    a.page-card:hover .page-card__arrow { color: var(--ink); transform: translateX(2px); }
-    .page-card__current {
-      flex: none;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--yellow);
-      box-shadow: 0 0 0 3px var(--yellow-100);
-    }
-    .visually-hidden {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0 0 0 0);
-      white-space: nowrap;
-    }
-    .page-card__desc { font-size: 14px; line-height: 1.45; color: var(--muted); }
 
     /* Sections */
     .api-section + .api-section { margin-top: 72px; }
@@ -1764,13 +1705,6 @@ function pageShell({ title, description, headHtml = "", headerHtml, sidebarHtml,
       line-height: 1.6;
     }
     .prose ul { margin: 0 0 18px; padding-left: 24px; }
-    .prose h3 {
-      margin: 32px 0 10px;
-      color: var(--ink);
-      font-size: 20px;
-      font-weight: 600;
-      line-height: 1.3;
-    }
     .prose li + li { margin-top: 8px; }
     .prose li::marker { color: var(--ink-tint-2); }
     .prose strong { color: var(--ink); font-weight: 600; }
@@ -1786,18 +1720,6 @@ function pageShell({ title, description, headHtml = "", headerHtml, sidebarHtml,
     .guide-section .section-header { margin-bottom: 16px; }
     .guide-section + .guide-section { margin-top: 56px; }
     .guide-section .section-title { font-size: 30px; }
-
-    /* Callout */
-    .callout {
-      margin: 4px 0 20px;
-      padding: 18px 20px;
-      border-radius: 14px;
-      background: var(--yellow-50);
-      color: var(--ink);
-      font-size: 17px;
-      line-height: 1.6;
-    }
-    .callout strong { font-weight: 600; }
 
     /* Footer */
     .site-footer {
@@ -1869,11 +1791,11 @@ function pageShell({ title, description, headHtml = "", headerHtml, sidebarHtml,
     @media (max-width: 640px) {
       .logo__version { display: none; }
       .button { padding: 0 10px; }
-      .page-cards { grid-template-columns: 1fr; margin-bottom: 56px; }
+      .hero { margin-bottom: 44px; }
       .hero-title { font-size: 34px; }
       .section-title { font-size: 28px; }
       .guide-section .section-title { font-size: 25px; }
-      .prose p, .prose li, .callout { font-size: 16px; }
+      .prose p, .prose li { font-size: 16px; }
       .prose p.lead { font-size: 18px; }
     }
 
@@ -2096,22 +2018,14 @@ function pageShell({ title, description, headHtml = "", headerHtml, sidebarHtml,
 
 const SITE_PAGES = [
   {
-    id: "guide",
-    href: "index.html",
-    label: "Thinking in Streams",
-    blurb: "Why to stream model output, and how to think about streams.",
-  },
-  {
     id: "api",
-    href: "api.html",
+    href: "index.html",
     label: "API Reference",
-    blurb: "Every function, with a marble diagram and an example.",
   },
   {
     id: "skill",
     href: "skill.html",
     label: "Agent Skill",
-    blurb: "Rules that teach coding agents to write stream pipelines.",
   },
 ];
 
@@ -2142,24 +2056,6 @@ function renderFooter() {
       </ul>
     </div>
   </footer>`;
-}
-
-function renderPageCards(active) {
-  let cards = "";
-  for (const p of SITE_PAGES) {
-    const here = p.id === active;
-    const tag = here
-      ? '<span class="page-card__current"><span class="visually-hidden">(current page)</span></span>'
-      : '<span class="page-card__arrow" aria-hidden="true">→</span>';
-    const open = here ? '<div class="page-card" aria-current="page">' : `<a class="page-card" href="${p.href}">`;
-    cards += `
-      ${open}
-        <span class="page-card__title">${escapeHtml(p.label)}${tag}</span>
-        <span class="page-card__desc">${escapeHtml(p.blurb)}</span>
-      ${here ? "</div>" : "</a>"}`;
-  }
-  return `<nav class="page-cards" aria-label="Site pages">${cards}
-    </nav>`;
 }
 
 function renderHero({ eyebrow, title, subtitle }) {
@@ -2218,19 +2114,6 @@ function renderApiNavGroups(cats) {
   return html;
 }
 
-function renderGuideNavGroups() {
-  return renderSectionList([
-    ["why", "Text streams, JSON doesn't"],
-    ["partial-json", "Parse JSON as it arrives"],
-    ["generative-ui", "Generative UI"],
-    ["messy-output", "Models don't send clean JSON"],
-    ["web-streams", "Why Web Streams"],
-    ["chain", "Keep one chain"],
-    ["mental-model", "Arrays spread over time"],
-    ["when-not", "When to skip streams"],
-  ]);
-}
-
 function renderSkillNavGroups() {
   return renderSectionList([
     ["install", "Install"],
@@ -2251,151 +2134,6 @@ function guideSection(id, title, inner) {
     </section>`;
 }
 
-function renderGuideBody() {
-  const partialJson = highlight(`import { arrayStream, jsonToJSObject, parseJSON } from "@withremyinc/stream";
-
-// Tool-call arguments, in the pieces a model sends them.
-const toolArgs = arrayStream([
-  '{"path":"src/Bu',
-  'tton.tsx","contents":"export function',
-  ' Button() {',
-  ' return <button />; }"}',
-]);
-
-const snapshots = toolArgs
-  .pipeThrough(parseJSON({ emitPartialStrings: true }))
-  .pipeThrough(jsonToJSObject());
-
-for await (const args of snapshots) render(args);
-// {}
-// { path: "src/Bu" }
-// { path: "src/Button.tsx" }
-// { path: "src/Button.tsx", contents: "export function" }
-// { path: "src/Button.tsx", contents: "export function Button() {" }
-// …`);
-
-  const jsonSpec = highlight(`import { jsonToJSObject, parseJSON } from "@withremyinc/stream";
-
-const registry = { WeatherCard, FlightList, Chart };
-
-// The model answers with { "component": "WeatherCard", "props": { ... } }.
-const specs = reply
-  .pipeThrough(parseJSON({ emitPartialStrings: true }))
-  .pipeThrough(jsonToJSObject());
-
-for await (const spec of specs) setSpec(structuredClone(spec));
-
-function GeneratedUI({ spec }) {
-  // "Weath" isn't in the registry, so nothing mounts until the name is complete.
-  const Component = registry[spec.component];
-  return Component ? <Component {...spec.props} /> : null;
-}`, "tsx");
-
-  const inlineTags = highlight(`import { parseXML } from "@withremyinc/stream";
-
-const parts = reply.pipeThrough(parseXML({ textMode: "delta" }));
-
-for await (const part of parts) {
-  if (part.type === "onText") appendText(part.value);
-  if (part.type === "onElementBegin") mount(part.name, part.attributes);
-}
-
-// Chunks: 'Lisbon looks warm this week. <weath'
-//         'er city="Lisbon" days="5" /> Pack li'
-//         'ght.'
-//
-// onText         "Lisbon looks warm this week. "
-// onElementBegin weather [city="Lisbon", days="5"]
-// onText         " Pack li"
-// onText         "ght."`);
-
-  const mixed = highlight(`// The reply is prose with a \`\`\`json block somewhere in the middle.
-const plan = replyText
-  .pipeThrough(extractDelimiter({ allowLanguages: ["json"] }))
-  .pipeThrough(parseJSON({ emitPartialStrings: true }))
-  .pipeThrough(jsonToJSObject());`);
-
-  const fetchExample = highlight(`const response = await fetch("/api/chat", { method: "POST", body });
-if (!response.body) throw new Error("Response has no body");
-
-const args = response.body
-  .pipeThrough(new TextDecoderStream())
-  .pipeThrough(parseJSON({ emitPartialStrings: true }))
-  .pipeThrough(jsonToJSObject());`);
-
-  const arrays = highlight(`import { arrayStream, collect, filter, map } from "@withremyinc/stream";
-
-const output = await collect(
-  arrayStream([1, 2, 3, 4])
-    .pipeThrough(map(n => n * 2))      // 2, 4, 6, 8
-    .pipeThrough(filter(n => n > 4)),  // 6, 8
-);
-// [6, 8]`);
-
-  return `
-    ${renderHero({
-      eyebrow: "Guide",
-      title: "Thinking in Streams",
-      subtitle: "How to show a model's output while it's still being written, and why Web Streams are the right tool for it.",
-    })}
-    ${renderPageCards("guide")}
-
-    ${guideSection("why", "Text streams, JSON doesn't", `
-      <p class="lead">Every chat app streams text. Tokens arrive, you append them, and the reply types itself out. Users expect that now.</p>
-      <p>Then the model calls a tool, and the screen freezes. Tool arguments are JSON, and <code>JSON.parse</code> can't read half a document. So the app holds everything until the last brace arrives, and the user watches a spinner while the model writes a 200-line file they could have been reading.</p>
-      <p>The same thing happens whenever you ask a model for structure: props for a component, a list of search queries, a plan with steps. The more you ask for, the longer the user waits to see any of it.</p>`)}
-
-    ${guideSection("partial-json", "Parse JSON as it arrives", `
-      <p><code>parseJSON</code> reads JSON one chunk at a time and reports each key and value as soon as it can. Pipe that into <code>jsonToJSObject</code> and you get the object so far, rebuilt after every change, including strings the model is still writing.</p>
-      <div class="code-preview">${partialJson}</div>
-      <p>Your UI can show <code>src/Button.tsx</code> after the second chunk and start showing the file after the third.</p>
-      <p><code>jsonToJSObject</code> hands you the same object each time and updates it in place, which is why it's cheap to emit on every change. Copy it before you keep it. React, for one, skips the re-render if you set state to an object it already has.</p>`)}
-
-    ${guideSection("generative-ui", "Stream the interface, not just the words", `
-      <p class="lead">In generative UI the model decides what to show as well as what to say. It picks a component and fills in its props, and your app renders the result: a weather card, a flight list, a chart.</p>
-      <p>That output is structured, so it has the same problem as a tool call. Without a streaming parser the card appears all at once, after the model has finished every field. With one, the card mounts as soon as the model names it and fills in while the rest arrives.</p>
-      <h3>A JSON spec</h3>
-      <p>The common format is a JSON object with a component name and its props, sent as a tool call or as structured output.</p>
-      <div class="code-preview">${jsonSpec}</div>
-      <p>A few things decide whether this feels good:</p>
-      <ul>
-        <li><strong>Components get partial props.</strong> A five-day forecast may have two days so far, and the last one may have half a summary. Build components that render whatever they have and show placeholders for the rest. Most of the work in generative UI is here, not in the parsing.</li>
-        <li><strong>Key order is display order.</strong> The model writes keys in sequence, so put <code>component</code> before <code>props</code>, and short fields before long ones, so the layout appears before the paragraphs. OpenAI's Structured Outputs writes keys in the order your schema lists them.</li>
-        <li><strong>Some strings shouldn't render half-written.</strong> The registry lookup protects component names. For URLs and enum values, check against what's allowed before you use them, or drop <code>emitPartialStrings</code> to receive strings only once they're complete.</li>
-      </ul>
-      <h3>Components inside the reply</h3>
-      <p>Other apps let the model write tags straight into its answer, like <code>&lt;weather city="Lisbon" /&gt;</code>, so prose and components arrive in one stream. <code>parseXML</code> reads the reply as a fragment and hands you text and elements in the order they appear.</p>
-      <div class="code-preview">${inlineTags}</div>
-      <p>The <code>weather</code> tag is split across the first two chunks and still arrives as one event. Attributes come together once the tag closes, so a component never mounts with half an attribute. If a tag's body is data, such as a chart's JSON, list it in <code>foreignTags</code> and its body comes through as text instead of being parsed as markup.</p>`)}
-
-    ${guideSection("messy-output", "Models don't send clean JSON", `
-      <p>Models wrap JSON in prose and Markdown fences. They leave trailing commas and write comments. Some prompts ask for XML tags instead, and some replies open with a frontmatter header.</p>
-      <p>Each of those has a transform that goes in front of the parser. <code>extractDelimiter</code> streams the body of a fenced block, <code>extractXML</code> pulls out the tags you allow, and <code>extractFrontmatter</code> splits a header from the text after it.</p>
-      <div class="code-preview">${mixed}</div>
-      <p>The parsers also accept what <code>JSON.parse</code> rejects. Comments and trailing commas parse without complaint. Real mistakes become <code>onError</code> events, and parsing continues: <code>{"a":1,,"b":2}</code> reports two errors and still produces <code>{ a: 1, b: 2 }</code>. One stray comma doesn't cost you the whole reply.</p>`)}
-
-    ${guideSection("web-streams", "Why Web Streams", `
-      <p>You could build all of this on callbacks or async generators. We built on the <a href="https://developer.mozilla.org/en-US/docs/Web/API/Streams_API" target="_blank" rel="noopener">Web Streams API</a> because model output already arrives as one. <code>fetch</code> returns a <code>ReadableStream</code>, and the same code runs in browsers, Node, Deno, Bun, and Cloudflare Workers with no polyfill.</p>
-      <div class="code-preview">${fetchExample}</div>
-      <p>There are three types. A <code>ReadableStream</code> produces values, a <code>WritableStream</code> consumes them, and a <code>TransformStream</code> sits between and turns one into the other. You connect them with <code>pipeThrough</code> and end the chain with <code>pipeTo</code>, a collector, or a <code>for await</code> loop. Most functions in this library return a <code>TransformStream</code>.</p>
-      <p>A chain built this way gets two things for free. The first is backpressure. Each stage asks for the next value only when it's ready, so if your UI renders more slowly than tokens arrive, reading slows down instead of buffering without limit. The second is cancellation. When the user clicks Stop and you cancel the stream you're reading, the cancel travels back up to <code>fetch</code>, which closes the connection, and the server can stop generating.</p>`)}
-
-    ${guideSection("chain", "Keep one chain", `
-      <p>Backpressure and cancellation only work while the chain is unbroken. Read a stream by hand and write the values into a new one, and you've taken the job over yourself. Usually something gets dropped: an error that never reaches the UI, or a request that keeps running after the user leaves.</p>
-      <div class="callout">
-        Pipe the streams you're given. Create a <code>ReadableStream</code> only when you are the original source. Read values yourself only at the end, where they leave for the screen, a file, or a socket.
-      </div>
-      <p>The <a href="skill.html">agent skill</a> turns this into rules a coding agent can follow and check its own work against.</p>`)}
-
-    ${guideSection("mental-model", "Think of a stream as an array spread over time", `
-      <p>You can't index a stream or ask for its length, because most of it hasn't arrived. Everything else you do with arrays still works, one element at a time.</p>
-      <div class="code-preview">${arrays}</div>
-      <p>The <a href="api.html">API reference</a> draws each function as a marble diagram, values moving left to right along a timeline, which is often faster to read than the type signature.</p>`)}
-
-    ${guideSection("when-not", "When to skip streams", `
-      <p>If the data is small and you already have all of it, use an array. Streams add moving parts, and they're worth it when users should see output before it's finished, when the data won't fit in memory, or when a fast producer feeds a slow consumer.</p>`)}`;
-}
-
 function renderSkillBody() {
   const install = highlight("npx skills add withremyinc/stream", "bash");
   const skillDirectory =
@@ -2409,7 +2147,6 @@ function renderSkillBody() {
       title: "Thinking in Streams skill",
       subtitle: "Drop-in instructions that teach coding agents to build Web Streams pipelines without losing backpressure, cancellation, or errors.",
     })}
-    ${renderPageCards("skill")}
 
     ${guideSection("install", "Install", `
       <p class="lead">Add the skill to any coding agent supported by the open <a href="https://skills.sh/docs/cli" target="_blank" rel="noopener">skills CLI</a>.</p>
@@ -2443,15 +2180,14 @@ function renderSkillBody() {
   `;
 }
 
-// ─── api.html (API reference) ───────────────────────────────────────────────
+// ─── index.html (API reference) ─────────────────────────────────────────────
 
-const apiBody = `
+const indexBody = `
     ${renderHero({
       eyebrow: "API reference",
       title: "@withremyinc/<wbr>stream",
       subtitle: "Composable Web Streams utilities with streaming JSON and XML parsing.",
     })}
-    ${renderPageCards("api")}
     ${categories.map(renderCategory).join("\n")}
     <section class="api-section" id="cat-types">
       <div class="section-header">
@@ -2463,11 +2199,10 @@ const apiBody = `
 
 const DESCRIPTION = "Composable Web Streams utilities with streaming JSON and XML parsing.";
 
-function page({ title, description = DESCRIPTION, headHtml, active, sectionsHtml, bodyHtml }) {
+function page({ title, description = DESCRIPTION, active, sectionsHtml, bodyHtml }) {
   return pageShell({
     title,
     description,
-    headHtml,
     headerHtml: renderHeader(),
     sidebarHtml: renderSidebar({ active, sectionsHtml }),
     bodyHtml,
@@ -2475,37 +2210,11 @@ function page({ title, description = DESCRIPTION, headHtml, active, sectionsHtml
   });
 }
 
-const apiHtml = page({
-  title: "API reference — @withremyinc/stream",
+const indexHtml = page({
+  title: "@withremyinc/stream",
   active: "api",
   sectionsHtml: renderApiNavGroups(categories),
-  bodyHtml: apiBody,
-});
-
-// ─── index.html (guide) ─────────────────────────────────────────────────────
-
-// The API reference used to live at index.html; send its old anchors there.
-const apiAnchors = [
-  ...categories.flatMap((cat) => [`cat-${cat.id}`, ...cat.apis.map((api) => api.name)]),
-  "cat-types",
-  ...typeDefinitions.map((t) => `type-${t.name}`),
-];
-const legacyApiRedirect = `
-  <script>
-    (function () {
-      var ids = ${JSON.stringify(apiAnchors)};
-      var id = decodeURIComponent(location.hash.slice(1));
-      if (id && ids.indexOf(id) !== -1) location.replace("api.html" + location.hash);
-    })();
-  </script>`;
-
-const guideHtml = page({
-  title: "Thinking in Streams — @withremyinc/stream",
-  description: "How to show a model's output, from text to tool calls to generative UI, while it's still being written.",
-  headHtml: legacyApiRedirect,
-  active: "guide",
-  sectionsHtml: renderGuideNavGroups(),
-  bodyHtml: renderGuideBody(),
+  bodyHtml: indexBody,
 });
 
 // ─── skill.html (agent skill overview) ──────────────────────────────────────
@@ -2518,29 +2227,11 @@ const skillHtml = page({
   bodyHtml: renderSkillBody(),
 });
 
-// The guide used to live at streams.html.
-const streamsRedirectHtml = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8"/>
-  <title>Thinking in Streams — @withremyinc/stream</title>
-  <link rel="canonical" href="index.html"/>
-  <meta http-equiv="refresh" content="0; url=index.html"/>
-  <script>location.replace("index.html" + location.hash);</script>
-</head>
-<body>
-  <p>Moved to <a href="index.html">index.html</a>.</p>
-</body>
-</html>
-`;
-
 function writeHtml(path, html) {
   writeFileSync(path, html.replace(/[ \t]+$/gm, ""));
 }
 
 mkdirSync("docs", { recursive: true });
-writeHtml("docs/index.html", guideHtml);
-writeHtml("docs/api.html", apiHtml);
+writeHtml("docs/index.html", indexHtml);
 writeHtml("docs/skill.html", skillHtml);
-writeHtml("docs/streams.html", streamsRedirectHtml);
-console.log("✅ docs/index.html, docs/api.html, docs/skill.html, docs/streams.html generated");
+console.log("✅ docs/index.html, docs/skill.html generated");
